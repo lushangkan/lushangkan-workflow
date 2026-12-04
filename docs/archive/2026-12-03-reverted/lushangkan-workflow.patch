@@ -1,0 +1,281 @@
+﻿diff --git a/AGENTS.md b/AGENTS.md
+index dd9c052..aaf258a 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -24,19 +24,20 @@
+ | skill | 何时用 |
+ |---|---|
+ | `output-style` | 写任何给人看的中文内容前 |
+-| `grill-with-docs` → `to-spec` → `to-tickets` → `implement` → `code-review` | 开发链,fork 版,依次调用 |
++| `grill-with-docs` | 讨论未定的需求或设计。跨会话时用同一个入口续谈。 |
++| `to-spec`、`to-tickets`、`implement`、`code-review` | 按 README 的条件选用，不要求逐一执行。 |
++| `setup-workflow` | 按需配置项目规则和任务位置。 |
+ | `kiss-review` | 每张薄片票的轻筛:票边界、多余抽象、原子提交 |
+ | `plan-understanding-quiz` | 计划批准后、动手前,考用户确认理解 |
+ | `behavior-validator` | implement 交付前的黑盒验收 |
+-| `wayfinder` | 巨大模糊问题画地图;只在多 session 工作时用 |
+ | `governor` | 新项目定档、防过度工程;与 `tdd` 冲突时 `tdd` 赢 |
+ | `scheduler` | 定时提醒、定时本地任务(软提醒用它的 Linux 做法) |
+ 
+-fork 在 `~/Projects/skills`(上游 mattpocock/skills),通过符号链接激活:`~/.agents/skills/<名>` 指向 fork 内目录。改 fork 即生效;拉上游更新后检查本地改动是否冲突。
++开发 Skill 的维护源是 `~/Projects/skills`（上游 `mattpocock/skills`）。改动和安装分开：只有本机已链接到维护源的 Skill 才随文件变更更新；入口新增或移除后，另行更新安装。
+ 
+-## 票在哪(Multica)
++## 已在使用 Multica 的项目
+ 
+-里程碑 = Multica **Project**;票 = Multica **Issue**(SOUL-N);GitHub 上没有票,只有代码、PR、CI、合并。
++以下约定只适用于已采用 Multica 的项目。里程碑 = Multica **Project**，票 = Multica **Issue**（SOUL-N）。GitHub 托管代码、PR、CI 和合并。
+ 
+ - 找票:`multica --profile desktop-api.multica.ai issue list`
+ - 开工领票:`scripts/workflow-next`
+diff --git a/README.md b/README.md
+index a8cbce8..1009f4c 100644
+--- a/README.md
++++ b/README.md
+@@ -1,20 +1,28 @@
+ # lushangkan-workflow
+ 
+-个人 AI 工作流的家：规范、设计文档、脚本。Skill 本体在 fork 仓库。
++用 Matt Pocock 的 Skill 做开发，把需求和关键决定留给人。**小任务在当前会话做完。给其他人用，或需求大到需要先理清楚时，写规格（spec）。只有足够大的任务才考虑交给后台 Agent。**
+ 
+-## 两个仓库的分工
++新版正在迁移。讨论和初始化入口已在本地 fork 整理，尚未推送或重新安装。
+ 
+-| 仓库 | 装什么 |
++## 从想法到交付
++
++| 遇到什么情况 | 怎么做 |
+ |---|---|
+-| 本仓库 | AGENTS.md 规范、`docs/`（workflow v2 总稿 + 调研档案）、`scripts/workflow-next`、`skills/output-style` |
+-| [lushangkan/skills](https://github.com/lushangkan/skills)（fork 自 mattpocock/skills） | 全部 skill 本体：Matt 开发链 + 个人层改造 |
++| 小改动，目标已清楚 | 在当前会话用 `implement`。按需要先写测试，完成后做代码审查。 |
++| 需求没想清楚 | 用 `grill-with-docs` 分轮讨论。一次谈不完也用同一个入口续谈，不为待定问题开票。有相关项目且允许写入时，记录术语和架构决定。只讨论时，不改文件。光靠讨论选不定的交互或逻辑，再做原型。 |
++| 功能给其他人用，或需求需要先写清楚 | 用 `to-spec` 把已经谈定的内容写成规格。写规格本身不要求开票。 |
++| 任务大到要拆开交付 | 用 `to-tickets` 拆成能单独验收的小票。可以逐张实现。工作足够大且有可独立执行的票时，再考虑用 `implement-spec` 交给后台 Agent。 |
++
++Matt 在 AI Hero 写过[日常怎么用这些 Skill](https://www.aihero.dev/5-agent-skills-i-use-every-day)，也记录了[一次从想法到合并的大功能开发](https://www.aihero.dev/watch-me-ship-a-21-000-line-feature-with-mattpocock-skills~ez95n)。大功能的做法可以参考，小改动不用照走每一步。
++
++## 哪些事由人决定
+ 
+-Skill 激活：fork 里的 `scripts/link-skills.sh` 把 skill 符号链接进 `~/.agents/skills/` 和 `~/.claude/skills/`，omp 和 Claude Code 同时生效。
++我们在开发主线旁加一层自己的规则，称为**控制层**。它管什么时候要停下来问人，以及 Agent 交付时要给什么验证证据。具体哪些环节必须由人确认，还在设计。写给人看的内容继续遵守[中文输出规范](skills/output-style/SKILL.md)。
+ 
+-## 票在哪
++新版不要求使用 Multica。需要为项目配置任务位置、领域文档或分诊标签时，用 `setup-workflow`。项目可以用本地 Markdown，也可以沿用已有的任务平台。
+ 
+-Multica（workspace Soulhub）：里程碑 = Project，票 = Issue（SOUL-N），GitHub 只管代码和 PR。每天开工跑 `scripts/workflow-next`。
++## 仓库里现在有什么
+ 
+-## 写给人看的内容
++本仓库放规则、设计文档和脚本。开发 Skill 放在 [lushangkan/skills](https://github.com/lushangkan/skills)，源自 [mattpocock/skills](https://github.com/mattpocock/skills)。
+ 
+-一律遵守 `skills/output-style/SKILL.md`。这是无障碍要求，不是风格偏好。
++[Workflow v2 总稿](docs/workflow-v2.md) 记录旧版的 Multica 流程。[领票脚本](scripts/workflow-next) 继续服务于使用 Multica 的项目。
+diff --git a/docs/workflow-skills.md b/docs/workflow-skills.md
+index db61552..70db5e6 100644
+--- a/docs/workflow-skills.md
++++ b/docs/workflow-skills.md
+@@ -1,7 +1,6 @@
+ # Workflow Skill 清单
+ 
+-> 这份文件只列清单：每个 skill 一行,名字 + 一句话职责 + 来源。
+-> 内部规则不在这里写,是下一步的事。
++> 八月设计快照，不是当前安装清单。当前入口和用法见 [README](../README.md)。
+ 
+ ## 原则
+ 
+@@ -16,12 +15,11 @@
+ |---|---|---|
+ | ask-workflow | 路由:根据任务类型告诉你从哪个 skill 开始 | 改 Matt ask-matt |
+ | project-init | 新建或接手项目:装规则、定目录、装 skill | 自建 |
+-| grill-with-docs | 盘问想法,顺手更新 CONTEXT.md 和 ADR | Matt |
++| grill-with-docs | 分轮讨论未定需求。跨会话时继续用同一个入口。不为待定问题开票。 | 改 Matt |
+ | to-spec | 把聊清楚的东西写成 spec | Matt |
+ | to-tickets | 把 spec 拆成可独立验证的小票,标依赖 | Matt |
+ | implement | 按票实现,内部驱动 tdd,收尾跑 review | Matt |
+ | github-flow | Issue / PR 协作:标签、正文、状态同步 | 自建(保留) |
+-| wayfinder | 超大模糊、装不进一个 session 的活,画决策地图 | Matt |
+ 
+ ## 纪律层:管专业方法
+ 
+diff --git a/skills/project-init-workflow/SKILL.md b/skills/project-init-workflow/SKILL.md
+deleted file mode 100644
+index bebed80..0000000
+--- a/skills/project-init-workflow/SKILL.md
++++ /dev/null
+@@ -1,80 +0,0 @@
+----
+-name: project-init-workflow
+-description: Project init workflow for starting a new repo or retrofitting an existing repo with lushangkan's Agent rules, Chinese output policy, Git/GitHub defaults, and OpenSpec assets.
+----
+-
+-# Project Init Workflow
+-
+-Run a tight project init loop: **probe -> decide -> draft -> write -> verify**.
+-
+-Default to the lightest useful setup. Project context documents are managed by `project-context-docs`; initialization should install or point to that skill, not create empty docs upfront.
+-
+-For exact questions, initialization files, and reusable blocks, load [reference.md](reference.md) when you reach the matching step.
+-
+-## 1. Probe
+-
+-Inspect before asking or writing:
+-
+-- Git: `git status --short`, current branch, remotes.
+-- Agent files: `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/`.
+-- Project docs: `README.md`, `PROJECT.md`, `docs/`, `openspec/`.
+-- Skills: `.opencode/skills/`.
+-
+-Completion criterion: you can state what already exists, what would be newly created, and which existing files might be edited.
+-
+-## 2. Decide
+-
+-Ask only for choices that affect files you will write now.
+-
+-Use [reference.md](reference.md#decision-questions) for the decision questions:
+-
+-- Language policy.
+-- Git and GitHub policy.
+-- OpenSpec usage.
+-
+-Do not ask about future documentation structure unless it affects files you will write now.
+-
+-Completion criterion: every file to create or edit has a known policy source; unresolved choices are either answered or marked as blockers.
+-
+-## 3. Draft
+-
+-Present the intended file list and the root `AGENTS.md` workflow block before writing.
+-
+-Use [reference.md](reference.md#初始化文件) to keep the initial file list minimal. Use [reference.md](reference.md#agents-区块) for the reusable block.
+-
+-Completion criterion: the user has approved the draft, or the user explicitly requested non-interactive setup.
+-
+-## 4. Write
+-
+-Write only the approved setup.
+-
+-Rules:
+-
+-- Do not overwrite existing files silently.
+-- Update an existing `AGENTS.md` block in place instead of appending duplicates.
+-- Keep root `AGENTS.md` short; put stable detail in `docs/agents/` or a skill.
+-- Do not create empty project docs upfront; use `project-context-docs` when the current task needs `PROJECT.md`, `CONTEXT.md`, ADRs, or `docs/agents/*.md` persisted.
+-- If initializing Git, use non-interactive commands and rename the default branch to `main` when chosen.
+-- If using OpenSpec, install `ai-solo-workflow` and keep project-level PRD or roadmap outside OpenSpec.
+-
+-Completion criterion: every approved file exists or has been intentionally skipped with a stated reason.
+-
+-## 5. Verify
+-
+-Run the smallest checks that prove the setup works:
+-
+-- `bunx skills list --json` when project skills were installed through `bunx skills`.
+-- `openspec schema validate ai-solo-workflow` when OpenSpec assets were installed.
+-- `openspec doctor` when an OpenSpec root was created or changed.
+-- `git status --short` to report resulting changes.
+-
+-Completion criterion: verification commands passed, or each failure has a concrete blocker and next action.
+-
+-## Hard Stops
+-
+-Ask before:
+-
+-- Creating broad project docs that are not needed by the current task.
+-- Broadly rewriting an existing `AGENTS.md`.
+-- Initializing Git in a non-empty directory.
+-- Creating GitHub labels, Issues, or PRs remotely.
+diff --git a/skills/project-init-workflow/reference.md b/skills/project-init-workflow/reference.md
+deleted file mode 100644
+index d92831c..0000000
+--- a/skills/project-init-workflow/reference.md
++++ /dev/null
+@@ -1,89 +0,0 @@
+-# 项目初始化参考
+-
+-`project-init-workflow` 的参考资料。只加载当前步骤需要的章节。
+-
+-## 决策问题
+-
+-按以下顺序询问选项。除非用户明确覆盖，否则保留默认值。
+-
+-### 语言策略
+-
+-- 文档是否默认使用简体中文？默认：是。
+-- GitHub Issue 是否使用简体中文？默认：是。
+-- PR title/body 是否使用简体中文？默认：是。
+-- Review comment / issue comment 是否使用简体中文？默认：是。
+-- 代码 comment 是否使用简体中文？默认：是。
+-- Commit message 是否使用 Conventional Commits 前缀？默认：是，例如 `fix:`、`feat:`、`docs:`。
+-- API、字段名、错误码、协议名、库名等固定技术标识是否保留英文？默认：是。
+-
+-### Git 和 GitHub 策略
+-
+-- 是否使用 Git 管理这个项目？默认：是。
+-- 如果仓库未初始化，是否现在初始化？默认：是。
+-- 默认分支是否使用 `main`？默认：是。
+-- Git 提交、rebase 和历史调查是否使用 `git-master` skill？默认：是。
+-- 是否使用 GitHub Issues？默认：如果 remote 指向 GitHub，则是；否则询问。
+-- 是否使用 PR 流程？默认：普通变更和架构变更使用 PR。
+-
+-### OpenSpec 用法
+-
+-- 是否使用 OpenSpec 管理垂直切片？默认：需要持续开发的项目使用。
+-- 是否安装 `ai-solo-workflow`？默认：使用 OpenSpec 时安装。
+-- 是否安装 `github-project-flow` skill？默认：使用 GitHub Issues/PR 时安装。
+-
+-## 初始化文件
+-
+-只创建当前立即有用的内容：
+-
+-- `AGENTS.md`
+-- 用户现在需要项目描述时，创建 `PROJECT.md`
+-- `docs/agents/github.md`
+-- `docs/agents/openspec.md`
+-- `docs/agents/agent-md.md`
+-- 使用 GitHub 时，创建 `.opencode/skills/github-project-flow/SKILL.md`
+-- 使用 Git 时，创建 `.opencode/skills/git-master/SKILL.md`
+-- `.opencode/skills/project-context-docs/SKILL.md`
+-- `.opencode/skills/project-init-workflow/SKILL.md`
+-- 使用 OpenSpec 时，创建 `openspec/schemas/ai-solo-workflow/`
+-
+-## 项目上下文文档
+-
+-项目上下文文档由 `project-context-docs` skill 管理。初始化时安装该 skill，但不要预先创建空的项目管理文档。
+-
+-- 开工前需要读取项目长期上下文时，调用 `project-context-docs`。
+-- 任务中需要保存项目描述、领域词汇、架构决策或 Agent 长期规则时，调用 `project-context-docs`。
+-- 如果 `PROJECT.md`、`CONTEXT.md`、ADR 或相关 `docs/agents/*.md` 不存在且当前任务不需要它们，安静继续，不要把缺失本身当成问题。
+-
+-## Agents 区块
+-
+-在根目录 `AGENTS.md` 中添加或更新这个区块：
+-
+-```md
+-## lushangkan workflow
+-
+-- 默认使用简体中文产出文档、Issue、PR 和 review comment。
+-- 项目级描述放在 OpenSpec 外部，例如 `README.md`、`PROJECT.md` 或 `docs/`。
+-- 项目上下文文档由 `project-context-docs` skill 按需读取和懒创建。
+-- OpenSpec change 只用于可独立设计、实现、验证和归档的垂直切片。
+-- Git 提交、rebase 和历史调查必须使用 `git-master` skill。
+-- Git commit message 必须使用 `fix:`、`feat:`、`docs:` 等 Conventional Commits 前缀。
+-- GitHub Issue / PR 协作规则见 `docs/agents/github.md` 和 `github-project-flow` skill。
+-- OpenSpec 使用规则见 `docs/agents/openspec.md`。
+-```
+-
+-## OpenSpec 安装结果
+-
+-安装 OpenSpec 后，目标项目应包含：
+-
+-```txt
+-openspec/config.yaml
+-openspec/specs/
+-openspec/changes/archive/
+-openspec/schemas/ai-solo-workflow/
+-```
+-
+-`openspec/config.yaml` 应包含：
+-
+-```yaml
+-schema: ai-solo-workflow
+-```

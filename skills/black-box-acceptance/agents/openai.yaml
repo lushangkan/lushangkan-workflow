@@ -1,0 +1,7 @@
+interface:
+  display_name: "黑盒验收"
+  short_description: "由专用零上下文 Agent 从真实入口执行源码盲端到端验收。"
+  default_prompt: "使用 $black-box-acceptance：先冻结行为契约，再派 `black-box-validator` Agent 通过目标需要的 browser、Computer Use、视觉识别、CLI 或 API 能力执行验收。是否运行由用户决定；一旦运行，严格保持源码盲和全新上下文。"
+
+policy:
+  allow_implicit_invocation: true

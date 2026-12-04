@@ -1,0 +1,7 @@
+interface:
+  display_name: "Attention Control 中文输出规范"
+  short_description: "保留 Attention Control 结构，使用自然中文，并按用户状态调节信息量"
+  default_prompt: "使用 $attention-control：按 Attention Control 的 Shape 层组织输出，并按中文 Language 层选择词汇、句法、语气和术语。用户明确表示脑雾、疲劳或过载时，只调低当前回复中的概念、决定和动作数量，不诊断用户、不改变事实。保留技术细节，完成 Agent 能完成的工作。"
+
+policy:
+  allow_implicit_invocation: true
