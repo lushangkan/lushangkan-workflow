@@ -31,7 +31,7 @@ description: "单一真相源：将任务类别与圆桌角色映射到优势模
 ### 外部 CLI 兜底（借鉴 `get-shit-done` `review.md`）
 
 当当前宿主框架无法直接派发异构子代理模型时：
-1. 探测本机已安装的 CLI：`gemini`、`codex`、`claude`、`opencode`（跳过实现方自身所属厂商的 CLI）。
+1. 探测本机已安装的 CLI：`omp`、`gemini`、`codex`、`claude`、`opencode`（跳过实现方自身所属厂商的 CLI）。
 2. 将审查材料包或提示词写入文件，通过 stdin 管道喂给 CLI（避免 shell 转义 bug）。
 3. 记录实际调用的 CLI 与模型。若本机完全不存在第二厂商，则派发同提供商的全新子代理，并明确标记 `same-provider fallback`。
 
