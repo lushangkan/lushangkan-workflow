@@ -1,0 +1,3 @@
+[submodule "submodules/matt-skills"]
+	path = submodules/matt-skills
+	url = https://github.com/lushangkan/skills.git

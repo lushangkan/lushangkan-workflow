@@ -1,0 +1,2195 @@
+﻿diff --git a/.agents/adr/0001-explicit-setup-pointer-only-for-hard-dependencies.md b/.agents/adr/0001-explicit-setup-pointer-only-for-hard-dependencies.md
+index 56b348d..2d5e41b 100644
+--- a/.agents/adr/0001-explicit-setup-pointer-only-for-hard-dependencies.md
++++ b/.agents/adr/0001-explicit-setup-pointer-only-for-hard-dependencies.md
+@@ -8,3 +8,5 @@ We split these into **hard-dependency** and **soft-dependency** skills:
+ - **Soft dependency** (`diagnose`, `tdd`, `improve-codebase-architecture`): reference "the project's domain glossary" and "ADRs in the area you're touching" in vague prose only. If the docs aren't there, the skill still works; output is just less sharp.
+ 
+ The split keeps soft-dependency skills token-light and avoids cargo-culting the setup pointer into places where it isn't load-bearing.
++
++The current setup entry is `/setup-workflow`. For `to-spec` and `to-tickets`, a configured tracker is a hard dependency only when publishing to a selected external platform. Local Markdown needs no tracker configuration.
+diff --git a/.agents/install-block.md b/.agents/install-block.md
+index a937511..be7280b 100644
+--- a/.agents/install-block.md
++++ b/.agents/install-block.md
+@@ -1,61 +1,3 @@
+ # The canonical install block
+ 
+-One install story, one wording. `README.md`, `.changeset/*`, and every page under `docs/` must say **this** and nothing else. Change it here first, then propagate.
+-
+-`mattpocock-skills` is listed in **Claude Code's official marketplace** (configured name `claude-plugins-official`, source repo `anthropics/claude-plugins-official`), which every Claude Code install has out of the box. There is no marketplace to add first. Official Anthropic marketplaces have auto-update enabled by default ([discover-plugins](https://code.claude.com/docs/en/discover-plugins)), so "updates arrive automatically" is a true claim, not a hope.
+-
+-## Claude Code: the plugin
+-
+-<canonical-block name="claude-code">
+-
+-```bash
+-claude plugins install mattpocock-skills
+-```
+-
+-Or, from inside a session:
+-
+-```
+-/plugin install mattpocock-skills
+-```
+-
+-It's in Claude Code's official marketplace, so there's nothing to add first, and updates arrive automatically.
+-
+-</canonical-block>
+-
+-## Codex, and other agents: skills.sh
+-
+-The plugin is Claude Code only. Everywhere else, [skills.sh](https://skills.sh/mattpocock/skills) copies editable skill files into the project. Use the whole-set form on `README.md`:
+-
+-<canonical-block name="skills-sh-whole-set">
+-
+-```bash
+-npx skills@latest add mattpocock/skills
+-```
+-
+-Pick the skills you want, and which coding agents to install them on. **The installer lets you choose which skills to take: make sure `setup-matt-pocock-skills` is one of them.**
+-
+-</canonical-block>
+-
+-…and the single-skill form wherever one skill is named on its own. Note that **`docs/` pages are not a consumer of this block**: ai-hero renders the install widget above the body, so a page that writes the commands out duplicates it. See [writing-docs.md](./writing-docs.md).
+-
+-<canonical-block name="skills-sh-one-skill">
+-
+-```bash
+-npx skills@latest add mattpocock/skills --skill=<name>
+-```
+-
+-```bash
+-npx skills@latest update <name>
+-```
+-
+-</canonical-block>
+-
+-`skills@latest` is the pinned spelling in all three. The pages under `docs/` used to carry their own copy of these commands; those blocks are now deleted rather than corrected, because the site renders the install commands itself.
+-
+-## The two routes are exclusive
+-
+-The plugin is a managed, read-only bundle you subscribe to. skills.sh writes files you own and edit. Installing both leaves the user with every skill twice: always say "pick one".
+-
+-## Not the install story
+-
+-`.claude-plugin/marketplace.json` makes the repo its own single-plugin marketplace (`/plugin marketplace add mattpocock/skills`, then `/plugin install mattpocock-skills@mattpocock`). The official listing supersedes it. It is kept as a fallback for installing the repo directly (an unreleased commit, or a fork), and is **not** documented to users.
++Use `npx skills add lushangkan/skills` for the published fork or `npx skills add .` from its local checkout. Use one installation source per agent. The official upstream Claude Code plugin does not include this fork's changes.
+diff --git a/.agents/invocation.md b/.agents/invocation.md
+index c13b8a5..124ec01 100644
+--- a/.agents/invocation.md
++++ b/.agents/invocation.md
+@@ -13,13 +13,13 @@ Bucket `README.md`s and the top-level `README.md` group entries into **User-invo
+ 
+ ## Dependencies between them
+ 
+-Dependencies are expressed as an explicit instruction to **call the Skill tool** with the named skill (`Call the Skill tool with "grilling"`), not deep `../other-skill/FILE.md` cross-references, and not a bare `/skill`-style mention left for the model to interpret. Naming the tool is what gets it fired: most harnesses expose skill invocation as a tool the model calls, and spelling that out gets a higher hit rate than dropping a `/name` into prose and hoping it's read as a command. Dropping the leading `/` also keeps this harness-neutral rather than less: a skill name on its own carries no assumption about which harness's trigger syntax it belongs to. Shared reference docs live inside the skill that owns them; other skills reach that material by calling the Skill tool with it, not by linking across folders.
++Invoke a model-invoked dependency by naming it in a Skill tool call: `Call the Skill tool with "domain-modeling"`. Mentioning a slash command in prose recommends it but does not reliably load it.
+ 
+ This is about **operative** instructions: a skill's own steps telling the agent to go run another skill right now. Router prose that just names skills for a human to pick from (`ask-matt`, bucket `README.md`s) isn't invoking anything, so it keeps `/skill`-style names as plain labels.
+ 
+-The Skill tool takes one skill per call. A step that needs two skills is two calls, not one call with two names: say so (`Call the Skill tool twice, for "grilling" and "domain-modeling"`), not "call it with X and Y," which reads as a single call taking both.
++The Skill tool takes one skill per call. Call it separately for each model-invoked dependency.
+ 
+-This whole convention only holds when the named skill is **model-invoked**. A user-invoked skill can never be reached this way, full stop: per the invariant above, no other skill can call it, including by naming it to the Skill tool. When a step's precondition is a user-invoked skill (e.g. `setup-matt-pocock-skills`), phrase it as an instruction for the human to act on: "tell the user to run `/setup-matt-pocock-skills`", never as a Skill tool call.
++Only call model-invoked skills with the Skill tool. For a user-invoked prerequisite, tell the user what to run, for example `/setup-workflow`.
+ 
+ ## Passive vs active domain work
+ 
+diff --git a/.agents/writing-docs.md b/.agents/writing-docs.md
+index 68f9216..7304eb4 100644
+--- a/.agents/writing-docs.md
++++ b/.agents/writing-docs.md
+@@ -33,7 +33,7 @@ How and when you reach for the skill, in two beats that are both effectively alw
+ 
+ ## Prerequisites
+ 
+-Optional: include only when the skill needs something in place to be functional; omit the heading entirely otherwise. Covers: a **workspace it writes into** (a stateful skill like `grill-with-docs` writes `CONTEXT.md` and ADRs; `teach` builds a whole directory, so say what it writes and where), **prior setup** (`triage`/`to-spec`/`to-tickets` need `setup-matt-pocock-skills` to have configured an issue tracker), or **repo-specific tooling**. A stateless skill that runs anywhere has no prerequisites, so drop the section.
++Include this heading only for a real prerequisite, such as a writable project, tracker configuration from `setup-workflow` for external publishing, or a required tool.
+ 
+ ## <free-form middle>
+ 
+@@ -63,7 +63,7 @@ A few bullets naming what the reader sees when the skill is doing its job. The b
+ 
+ Always present. Situate the skill in the system in a sentence or two:
+ 
+-- **Role.** Name it: a **chain step** (`grill-with-docs → to-spec → to-tickets → implement → code-review`), a **run-once setup** (`setup-matt-pocock-skills`), **periodic maintenance** (`improve-codebase-architecture`, "every few days"), or a **reach-for-it-anytime standalone** (`diagnosing-bugs`, `prototype`, `handoff`). A standalone's map is one honest sentence, which is far better than omitting the section.
++- **Role.** State whether the skill is a build step, project setup (`setup-workflow`), maintenance, or a standalone tool.
+ - **Neighbours.** The one or two siblings that matter, each with a because-clause, linked absolutely.
+ - **The map.** Point to [ask-matt](https://aihero.dev/skills-ask-matt), the router over the whole set, so this page stays a node and never has to redraw the graph.
+ 
+diff --git a/.claude-plugin/plugin.json b/.claude-plugin/plugin.json
+index ab90c46..179f1bf 100644
+--- a/.claude-plugin/plugin.json
++++ b/.claude-plugin/plugin.json
+@@ -24,11 +24,10 @@
+     "./skills/engineering/grill-with-docs",
+     "./skills/engineering/triage",
+     "./skills/engineering/improve-codebase-architecture",
+-    "./skills/engineering/setup-matt-pocock-skills",
++    "./skills/engineering/setup-workflow",
+     "./skills/engineering/tdd",
+     "./skills/engineering/to-spec",
+     "./skills/engineering/to-tickets",
+-    "./skills/engineering/wayfinder",
+     "./skills/engineering/implement",
+     "./skills/engineering/prototype",
+     "./skills/engineering/research",
+@@ -40,8 +39,6 @@
+     "./skills/engineering/plan-understanding-quiz",
+     "./skills/engineering/resolving-merge-conflicts",
+     "./skills/engineering/wizard",
+-    "./skills/productivity/grill-me",
+-    "./skills/productivity/grilling",
+     "./skills/productivity/handoff",
+     "./skills/productivity/teach",
+     "./skills/productivity/to-questionnaire",
+diff --git a/.out-of-scope/mainstream-issue-trackers-only.md b/.out-of-scope/mainstream-issue-trackers-only.md
+index 72f09fe..32aaf6e 100644
+--- a/.out-of-scope/mainstream-issue-trackers-only.md
++++ b/.out-of-scope/mainstream-issue-trackers-only.md
+@@ -1,6 +1,6 @@
+ # Issue tracker integrations are limited to mainstream tools
+ 
+-`setup-matt-pocock-skills` only offers first-class support for **mainstream** issue trackers. Requests to add support for niche, new, or single-vendor experimental trackers are out of scope.
++`setup-workflow` ships templates for local Markdown, GitHub, and GitLab. For another tracker, record the project's actual workflow instead of adding another built-in template.
+ 
+ ## Why this is out of scope
+ 
+diff --git a/.out-of-scope/question-limits.md b/.out-of-scope/question-limits.md
+index 5a3a7f6..f5ab7c7 100644
+--- a/.out-of-scope/question-limits.md
++++ b/.out-of-scope/question-limits.md
+@@ -1,6 +1,6 @@
+ # Hard limits on the number of questions during grilling
+ 
+-The `/grill-me` skill (and grilling sessions inside other skills) does not enforce a maximum number of questions. Requests to add a configurable cap or hard ceiling are out of scope.
++`/grill-with-docs` limits questions per round, not per conversation. A hard ceiling on the total number of questions is out of scope.
+ 
+ ## Why this is out of scope
+ 
+diff --git a/.out-of-scope/setup-skill-verify-mode.md b/.out-of-scope/setup-skill-verify-mode.md
+index 418dba1..a567202 100644
+--- a/.out-of-scope/setup-skill-verify-mode.md
++++ b/.out-of-scope/setup-skill-verify-mode.md
+@@ -1,15 +1,15 @@
+-# Verify/Check Mode for `setup-matt-pocock-skills`
++# Verify/Check Mode for `setup-workflow`
+ 
+-This project will not add a dedicated verify/check mode (or a separate verify skill) for `setup-matt-pocock-skills`.
++This project will not add a dedicated verify/check mode or separate skill for `setup-workflow`.
+ 
+ ## Why this is out of scope
+ 
+ A second skill (or a `--verify` flag) for checking whether `docs/agents/*.md` artifacts still match the seed-template schema would duplicate work the existing setup skill already handles in conversation.
+ 
+-The intended workflow is: **run `/setup-matt-pocock-skills` and tell it to verify your current setup.** The skill is prompt-driven, so the maintainer can scope it to a verification pass ("don't rewrite anything, just check my existing files against the current seed templates and report drift") without needing a separate code path. Adding a flag or a sibling skill would split the surface area of a feature that's already expressible through the natural-language entry point.
++Run `/setup-workflow` and ask it to verify the current setup without writing. It can compare existing files with its templates and report differences without a separate code path.
+ 
+ Keeping configuration management to a single skill also avoids the maintenance cost of two skills drifting from each other when seed templates evolve.
+ 
+ ## Prior requests
+ 
+-- #106: Feature request: verify/check mode for setup-matt-pocock-skills
++- Upstream #106: request for a dedicated verification command.
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 1994b91..5c295d9 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -26,4 +26,4 @@ No em-dashes anywhere in this repo's prose (`SKILL.md` files, docs, `README.md`,
+ 
+ ## Local customizations (lushangkan fork)
+ 
+-This fork carries workflow v2 changes on top of upstream. Companion assets live in the `lushangkan-workflow` repo (`~/Projects/lushangkan-workflow`): `skills/output-style` (Chinese output rules for human readers), `docs/workflow-v2.md` (the design doc), and `scripts/workflow-next` (ticket claim wrapper). Ticket truth lives in Multica: milestones are Multica Projects, tickets are Multica Issues (SOUL-N), GitHub holds only code, PRs, CI, and merges. Third-party vendored skills installed outside this repo (`~/.agents/skills/`): governor, scheduler, effective-html, and five pstack skills.
++This fork follows the workflow described in the [companion repository](https://github.com/lushangkan/lushangkan-workflow). Use `setup-workflow` for optional project setup. Keep task tracking configurable: Multica is one option for projects that already use it, and local Markdown does not require a remote service. For human-facing Chinese output, follow the companion repository's `output-style` skill.
+diff --git a/CONTEXT.md b/CONTEXT.md
+index 76ebd23..0dbc45a 100644
+--- a/CONTEXT.md
++++ b/CONTEXT.md
+@@ -1,6 +1,6 @@
+ # Matt Pocock Skills
+ 
+-A collection of agent skills (slash commands and behaviors) loaded by Claude Code. Skills are organized into buckets and consumed by per-repo configuration emitted by `/setup-matt-pocock-skills`.
++A collection of agent skills organized into buckets. `/setup-workflow` configures projects that need local workflow rules or a task tracker.
+ 
+ ## Language
+ 
+@@ -10,10 +10,7 @@ _Avoid_: backlog manager, backlog backend, issue host
+ 
+ **Issue**:
+ A single tracked unit of work inside an **Issue tracker**: a bug, task, spec, or slice produced by `to-tickets`.
+-_Avoid_: ticket (use only when quoting external systems that call them tickets, or for a **Decision ticket**, see below)
+-
+-**Decision ticket**:
+-A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* whose resolution is a decision, not a slice of a build to execute. The **decision** qualifier is what keeps it distinct from an implementation ticket; `wayfinder` introduces the term, then uses "ticket".
++_Avoid_: ticket (use only when quoting external systems that call them tickets)
+ 
+ **Triage role**:
+ A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-afk`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
+@@ -22,7 +19,6 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
+ 
+ - An **Issue tracker** holds many **Issues**
+ - An **Issue** carries one **Triage role** at a time
+-- A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
+ 
+ ## Flagged ambiguities
+ 
+diff --git a/README.md b/README.md
+index 1d4ac51..ab57d63 100644
+--- a/README.md
++++ b/README.md
+@@ -22,64 +22,25 @@ If you want to keep up with changes to these skills, and any new ones I create,
+ 
+ [Sign Up To The Newsletter](https://www.aihero.dev/s/skills-newsletter)
+ 
+-## Installation (30-second setup)
++## Install this fork
+ 
+-Two ways in, two philosophies. **The [Claude Code plugin](https://code.claude.com/docs/en/plugins)** installs the whole set as a managed, read-only bundle that updates when I ship, so you subscribe rather than fork. **[skills.sh](https://skills.sh/mattpocock/skills)** copies editable skill files into your project, so you can hack on them and make them your own. Pick one: installing both leaves you with every skill twice.
+-
+-### 1. Get the skills
+-
+-<details>
+-<summary><strong>Claude Code</strong></summary>
++Install from `lushangkan/skills` to get this fork's workflow entries. The upstream official plugin does not include the fork's changes.
+ 
+ ```bash
+-claude plugins install mattpocock-skills
+-```
+-
+-Or, from inside a session:
+-
+-```
+-/plugin install mattpocock-skills
++npx skills add lushangkan/skills
+ ```
+ 
+-It's in Claude Code's official marketplace, so there's nothing to add first, and updates arrive automatically.
+-
+-</details>
+-
+-<details>
+-<summary><strong>Codex, and other agents</strong></summary>
++For unpublished changes, install from the local checkout instead:
+ 
+ ```bash
+-npx skills@latest add mattpocock/skills
++npx skills add .
+ ```
+ 
+-Pick the skills you want, and which coding agents to install them on. **The installer lets you choose which skills to take, so make sure `setup-matt-pocock-skills` is one of them.**
++Choose the skills and agents you want. Use one installation source per agent so the upstream and fork copies do not compete.
+ 
+-A native Codex plugin is on the roadmap (see [`.agents/adr/0002-ship-as-a-claude-code-plugin.md`](./.agents/adr/0002-ship-as-a-claude-code-plugin.md)).
++### 2. Configure a project with `/setup-workflow` when needed
+ 
+-</details>
+-
+-<details>
+-<summary><strong>For tinkerers</strong></summary>
+-
+-Use the same installer, on any agent, including Claude Code:
+-
+-```bash
+-npx skills@latest add mattpocock/skills
+-```
+-
+-It writes the skills into your repo as ordinary files you own and can edit. Nothing updates behind your back; pull my latest changes when you want them with `npx skills update`.
+-
+-</details>
+-
+-### 2. Run `/setup-matt-pocock-skills`
+-
+-In your agent, run it once per repo. It will:
+-
+-- Ask you which issue tracker you want to use (GitHub, Linear, or local files)
+-- Ask you what labels you apply to tickets when you triage them (`/triage` uses labels)
+-- Ask you where you want to save any docs we create
+-
+-### 3. Bam - you're ready to go.
++Run it when you need project conventions or task tracking. Use local Markdown or keep the tracker the project already uses. Small tasks in your current session need no setup.
+ 
+ ## Why These Skills Exist
+ 
+@@ -95,12 +56,7 @@ I built these skills as a way to fix common failure modes I see with Claude Code
+ 
+ This is just the same in the AI age. There is a communication gap between you and the agent. The fix for this is a **grilling session** - getting the agent to ask you detailed questions about what you're building.
+ 
+-**The Fix** is to use:
+-
+-- [`/grill-me`](./skills/productivity/grill-me/SKILL.md) - for non-code uses
+-- [`/grill-with-docs`](./skills/engineering/grill-with-docs/SKILL.md) - same as [`/grill-me`](./skills/productivity/grill-me/SKILL.md), but adds more goodies (see below)
+-
+-These are my most popular skills. They help you align with the agent before you get started, and think deeply about the change you're making. Use them _every_ time you want to make a change.
++Use [`/grill-with-docs`](./skills/engineering/grill-with-docs/SKILL.md) when an idea needs discussion. It works with or without a project, and records terms and decisions when the discussion concerns a writable project.
+ 
+ ### #2: The Agent Is Way Too Verbose
+ 
+@@ -183,7 +139,7 @@ Software engineering fundamentals matter more than ever. These skills are my bes
+ 
+ ## Reference
+ 
+-These split on one axis: who can invoke them. **User-invoked** skills are reachable only when you type them (e.g. `/grill-me`); their job is to orchestrate. **Model-invoked** skills can be invoked by you _or_ reached for automatically by the agent when the task fits; they hold the reusable discipline. A user-invoked skill may invoke model-invoked skills, but never another user-invoked one.
++**User-invoked** skills are reachable only when you type them (e.g. `/setup-workflow`). **Model-invoked** skills can also be reached by the agent when the task fits, or called by other skills.
+ 
+ ### Engineering
+ 
+@@ -192,17 +148,16 @@ Skills I use daily for code work.
+ **User-invoked**
+ 
+ - **[ask-matt](./skills/engineering/ask-matt/SKILL.md)**: Ask which skill or flow fits your situation. A router over the user-invoked skills in this repo.
+-- **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `CONTEXT.md` and ADRs inline.
+ - **[triage](./skills/engineering/triage/SKILL.md)**: Move issues through a state machine of triage roles.
+ - **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
+-- **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout). Run once per repo before using the other engineering skills.
+-- **[to-spec](./skills/engineering/to-spec/SKILL.md)**: Turn the current conversation into a spec and publish it to the issue tracker. No interview, just synthesizes what you've already discussed.
++- **[setup-workflow](./skills/engineering/setup-workflow/SKILL.md)**: Reuse the project's rules and configure the task tracker, triage labels, and domain docs as needed.
++- **[to-spec](./skills/engineering/to-spec/SKILL.md)**: Turn settled discussion into a local spec, with optional publishing to a configured tracker.
+ - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet tickets, each declaring its blocking edges, written as text in a local file, or as native blocking links on a real tracker.
+ - **[implement](./skills/engineering/implement/SKILL.md)**: Build the work described by a spec or set of tickets, driving `/tdd` at pre-agreed seams and closing out with `/code-review` before committing.
+-- **[wayfinder](./skills/engineering/wayfinder/SKILL.md)**: Plan a huge chunk of work, more than one agent session can hold, as a shared map of decision tickets on the issue tracker, and resolve them one at a time until the way to the destination is clear.
+ 
+ **Model-invoked**
+ 
++- **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**: Clarify decisions in rounds and continue across sessions when needed. Record project terms and ADRs only where the discussion permits writes.
+ - **[prototype](./skills/engineering/prototype/SKILL.md)**: Build a throwaway prototype to answer a design question, either a single shareable HTML file for state/logic questions, or several radically different UI variations toggleable from one route.
+ - **[diagnosing-bugs](./skills/engineering/diagnosing-bugs/SKILL.md)**: Disciplined diagnosis loop for hard bugs and performance regressions: build a feedback loop that goes red on this bug → minimise → hypothesise → instrument → fix → regression-test.
+ - **[research](./skills/engineering/research/SKILL.md)**: Investigate a question against high-trust primary sources and capture the findings as a cited Markdown file in the repo, run as a background agent.
+@@ -222,7 +177,6 @@ General workflow tools, not code-specific.
+ 
+ **User-invoked**
+ 
+-- **[grill-me](./skills/productivity/grill-me/SKILL.md)**: Get relentlessly interviewed about a plan or design until every branch of the design tree is resolved.
+ - **[handoff](./skills/productivity/handoff/SKILL.md)**: Compact the current conversation into a handoff document so another agent can continue the work.
+ - **[teach](./skills/productivity/teach/SKILL.md)**: Teach the user a new skill or concept over multiple sessions, using the current directory as a stateful teaching workspace.
+ - **[to-questionnaire](./skills/productivity/to-questionnaire/SKILL.md)**: Turn a decision you can't answer alone into a Markdown questionnaire for the one person who can, filled in async, or together over a meeting. It grills you about the send (who it's for, what you need back), not the subject.
+@@ -230,5 +184,4 @@ General workflow tools, not code-specific.
+ 
+ **Model-invoked**
+ 
+-- **[grilling](./skills/productivity/grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved. The reusable interview primitive behind `grill-me`, `grill-with-docs`, `triage`, `wayfinder` and `improve-codebase-architecture`.
+ - **[writing-for-agents](./skills/productivity/writing-for-agents/SKILL.md)**: Writing documents for agents: skills, AGENTS.md/CLAUDE.md, and any doc an agent reaches by a pointer.
+diff --git a/docs/engineering/ask-matt.md b/docs/engineering/ask-matt.md
+index 67d1e46..5fa69b9 100644
+--- a/docs/engineering/ask-matt.md
++++ b/docs/engineering/ask-matt.md
+@@ -12,7 +12,7 @@ You invoke this by typing `/ask-matt`; the agent won't reach for it on its own.
+ | --- | --- |
+ | An idea, and no idea where to start | The head of the main flow, and whether the build is small enough to skip the spec |
+ | Bugs and requests arriving from other people | The [triage](https://aihero.dev/skills-triage) on-ramp, and why [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) you generated yourself don't belong on it |
+-| Two skills that look interchangeable | The line between them, and it is usually one concrete test rather than a matter of taste. [grill-me](https://aihero.dev/skills-grill-me) or [grill-with-docs](https://aihero.dev/skills-grill-with-docs) turns on whether you are in a working directory; [grill-with-docs](https://aihero.dev/skills-grill-with-docs) or [wayfinder](https://aihero.dev/skills-wayfinder) turns on whether the effort fits one session |
++| A design that needs discussion | Use `grill-with-docs` with or without a project, even when decisions span sessions. |
+ | A long session and a decision about the [context](https://www.aihero.dev/ai-coding-dictionary/context) | The ordered tree over the five options at a phase boundary |
+ | A skill you have already picked | Nothing useful. Invoke that skill directly. |
+ 
+@@ -20,14 +20,14 @@ You invoke this by typing `/ask-matt`; the agent won't reach for it on its own.
+ 
+ The router names skills; it does not install them. Everything it points at has to be installed for the recommendation to be actionable, and it only knows the promoted skills in this repo.
+ 
+-The tracker-dependent routes (triage, `to-spec`, `to-tickets`, `implement`) assume [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) has already configured an issue tracker in the repo. The router will happily recommend them before that has happened.
++Local work needs no tracker setup. Use [setup-workflow](https://github.com/lushangkan/skills/blob/main/docs/engineering/setup-workflow.md) when publishing externally or using triage.
+ 
+ ## Flows, not skills
+ 
+ The word the skill gives you to think with is **flow**: a path *through* the skills, not a single one. Naming your situation places you on a flow at a step, which is a different answer from "here is the skill that matches your keywords". Four kinds of route exist, and the skill itself carries them in full:
+ 
+-- **The main flow**, idea to ship. Grill, spec, tickets, implement, review, with two branches inside it: a prototype detour when a question needs runnable code to settle, and the spec-and-tickets split, which only earns its cost when the build spans more than one session.
+-- **On-ramps**, for a situation that generates work and then merges onto the main flow: incoming bug reports, something broken, or an effort too foggy and too large to hold in one session.
++- **The main flow**, idea to ship. Discuss the idea, prototype only when needed, and write a spec for other users or when the requirements need a written agreement. Split into tickets when the work needs separate delivery. Implement and review the result.
++- **On-ramps**, for a situation that generates work and then merges onto the main flow: incoming bug reports or something broken.
+ - **Standalones**, off every flow, reached for on their own terms: the prototype, the questionnaire, the merge conflict you are already sitting in.
+ - **A vocabulary layer underneath**, the two references the other skills pull in when the words rather than the process are the problem.
+ 
+@@ -49,11 +49,11 @@ Two of those are routinely got wrong, which is why the router carries the order
+ 
+ **Isn't there just a list of the skills in the right order?**
+ 
+-People keep asking for one in the README. This skill is that list: it is what it exists for. A static table would say `wayfinder → to-spec → to-tickets → implement → code-review` and be wrong for most situations, because the interesting parts are the branches: is there a codebase, does the build span sessions, can this question be settled by talking. The honest cost is that the router is hand-maintained and lags the repo. `/grilling` and `/resolving-merge-conflicts` both shipped long before the router named them.
++A static sequence misses the conditions that decide the next step: whether the idea needs a discussion, a prototype, a spec, or separate tickets.
+ 
+ **It told me half the skills aren't installed.**
+ 
+-A known bug, unfixed. Most of the skills the router routes you through set `disable-model-invocation: true`, which means the harness leaves them out of the skill list it injects into the agent's context. The agent reads that list as exhaustive and reports them missing. One reported session had it declare the whole spec-and-tickets flow absent and reroute to bare `/grilling` and `/tdd`. Thirteen of the plugin's twenty-two skills carry the flag, so this is the common case rather than an edge. They are installed. Type the slash command anyway, or check `.claude-plugin/plugin.json`, which is the authority on what is present.
++An agent's visible list may omit skills only the user can invoke. Check `.claude-plugin/plugin.json` for the plugin's contents and type the command yourself for a user-invoked skill.
+ 
+ **It described a skill's behaviour, and the skill doesn't do that.**
+ 
+@@ -73,7 +73,7 @@ That advice is often correct and rarely durable. Someone asked it how to make [i
+ 
+ **It named a skill I don't have, or missed one I do.**
+ 
+-Check the changelog for a rename before assuming it is gone. `writing-great-skills` became [writing-for-agents](https://aihero.dev/skills-writing-for-agents) with no alias, `to-prd` became [to-spec](https://aihero.dev/skills-to-spec), and `pathfinder` became [wayfinder](https://aihero.dev/skills-wayfinder). Four skills were retired outright into the skills that absorbed them: `ubiquitous-language`, `design-an-interface`, `qa` and `request-refactor-plan`. The reverse case is the router's own lag, above.
++Check the changelog for a rename before assuming a skill is gone. For cross-session design discussions, use `grill-with-docs`; the fork no longer has a separate `/wayfinder` entry.
+ 
+ ## It's working if
+ 
+diff --git a/docs/engineering/code-review.md b/docs/engineering/code-review.md
+index 4635316..c122094 100644
+--- a/docs/engineering/code-review.md
++++ b/docs/engineering/code-review.md
+@@ -30,7 +30,7 @@ The Spec axis needs a spec to exist and be findable. It looks in this order:
+ 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch or feature name.
+ 4. Asking you.
+ 
+-Step 1 depends on `docs/agents/issue-tracker.md`, which [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) writes. Without it the axis still works if you hand it a path. With no spec at all, the Spec sub-agent is skipped and the report says "no spec available" rather than inventing requirements.
++Resolving an issue reference uses `docs/agents/issue-tracker.md`, which `setup-workflow` can write. Without a tracker, provide a local spec path. With no spec, review reports that the Spec axis is unavailable.
+ 
+ ## The two axes
+ 
+diff --git a/docs/engineering/codebase-design.md b/docs/engineering/codebase-design.md
+index 706365c..a9c5b92 100644
+--- a/docs/engineering/codebase-design.md
++++ b/docs/engineering/codebase-design.md
+@@ -17,7 +17,7 @@ Several skills sit close to it. Which one you want depends on what the actual pr
+ | The shape of one module: its interface, its seam, its depth | `codebase-design` |
+ | The *words of the domain*: "account" means three things, two people mean different things by "cancellation" | [domain-modeling](https://aihero.dev/skills-domain-modeling) |
+ | You don't yet know *which* module to redesign | [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) (the survey that finds candidates) |
+-| You want the design argued with, not just named | [grilling](https://aihero.dev/skills-grilling) |
++| You want to discuss a design, not just name it | `grill-with-docs` |
+ | There's a concrete behaviour to build and you want tests that survive a refactor | [tdd](https://aihero.dev/skills-tdd) |
+ 
+ ## The vocabulary
+diff --git a/docs/engineering/domain-modeling.md b/docs/engineering/domain-modeling.md
+index fb8100d..ee54dfa 100644
+--- a/docs/engineering/domain-modeling.md
++++ b/docs/engineering/domain-modeling.md
+@@ -6,7 +6,7 @@ It is the **active** discipline, not the passive one. Reading `CONTEXT.md` to bo
+ 
+ ## When to reach for it
+ 
+-Type `/domain-modeling`, or the agent reaches for it automatically when a task fits. In practice, automatic invocation is the weakest part of the skill: when `grill-with-docs` or `wayfinder` say to load it, [models](https://www.aihero.dev/ai-coding-dictionary/model) frequently load `grilling` and skip this one. If a [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) session runs and `CONTEXT.md` is untouched at the end, that is what happened; invoke it by name alongside the other skill.
++Type `/domain-modeling` for direct domain work. `grill-with-docs` loads it when the discussion concerns a project and file writes are in scope.
+ 
+ Reach for it when the *words* are the problem:
+ 
+@@ -83,4 +83,4 @@ No, and there is no plan for a skill that does. A domain language you do not und
+ 
+ ## Where it fits
+ 
+-`domain-modeling` is a **model-invoked reference** that runs *underneath* other skills more often than it runs on its own. [grill-with-docs](https://aihero.dev/skills-grill-with-docs) drives it through a grilling session, [wayfinder](https://aihero.dev/skills-wayfinder) loads it while charting a map, [triage](https://aihero.dev/skills-triage) uses it to keep [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) in the project's own words, and [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) calls it as decisions crystallise. Its closest sibling is [codebase-design](https://aihero.dev/skills-codebase-design): the two are the vocabulary layer under everything else, this one for the *domain*, that one for the module's *shape*. It is also reachable directly, when you want the discipline without committing to the steps of whatever skill would normally pull it in. When you are unsure which skill fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
++`domain-modeling` is a **model-invoked reference**. [grill-with-docs](https://aihero.dev/skills-grill-with-docs) drives it through a discussion, [triage](https://aihero.dev/skills-triage) uses it to keep issues in the project's own words, and [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) consults it as decisions settle. Its sibling [codebase-design](https://aihero.dev/skills-codebase-design) covers module shape rather than the project's domain language. It is also reachable directly. When you are unsure which skill fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+diff --git a/docs/engineering/grill-with-docs.md b/docs/engineering/grill-with-docs.md
+index 26ac9de..9afa735 100644
+--- a/docs/engineering/grill-with-docs.md
++++ b/docs/engineering/grill-with-docs.md
+@@ -1,82 +1,33 @@
+ ## What it does
+ 
+-`grill-with-docs` interviews you about a plan or design until you and the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) share one understanding of it, and writes the vocabulary and the hard decisions into your repo while it does. It is the same interview [grill-me](https://aihero.dev/skills-grill-me) runs (a round of questions, then wait, then the next round), pointed at a codebase.
+-
+-It is **[stateful](https://www.aihero.dev/ai-coding-dictionary/stateful)**. Every other grilling skill leaves the [session](https://www.aihero.dev/ai-coding-dictionary/session) in your head; this one leaves files on disk. A term gets resolved and it lands in `CONTEXT.md` the moment it resolves, not batched at the end. A decision passes three gates and it lands as an ADR. That is the whole difference, and it is also the source of most of the trouble people have with the skill: the artifacts are real files in a real repo, so they can be absent when you expected them, and they can drift when more than one person is writing them.
++`grill-with-docs` 按轮次澄清计划、设计或想法。Agent 先查能够查证的事实，只把还需要你决定的问题交给你。
+ 
+ ## When to reach for it
+ 
+-You invoke this by typing `/grill-with-docs`; the agent will not reach for it on its own.
+-
+-Reach for it at the start of a change, in a repo, when the plan is still fuzzy and the words for the thing are not settled yet. It is the single-session tool. Which grilling skill you want depends on what is in front of you:
+-
+-| What you have | Reach for |
+-| --- | --- |
+-| You aren't working in a working directory at all | [grill-me](https://aihero.dev/skills-grill-me) |
+-| A repo, and a change you can settle in one session | `grill-with-docs` |
+-| An effort too big to hold in one session (a greenfield build, a large feature) | [wayfinder](https://aihero.dev/skills-wayfinder) |
+-| A repo with no domain docs at all, and no particular feature in mind | `grill-with-docs`, aimed at the repo rather than a change |
+-| A decision blocked on knowledge in someone else's head | [to-questionnaire](https://aihero.dev/skills-to-questionnaire) |
+-
+-The wayfinder split comes down to session count: `/grill-with-docs` for single-session planning, `/wayfinder` for multi-session planning.
+-
+-## Prerequisites
+-
+-The skill writes into your repo, so you need to be somewhere it is safe to write. Resolved terms go to a `CONTEXT.md` glossary at the root, or to the relevant context's `CONTEXT.md`, if a `CONTEXT-MAP.md` at the root marks the repo as multi-context. Decisions go to `docs/adr/`. Both are created lazily; nothing exists until the first term or decision crystallises, so there is nothing to scaffold up front.
+-
+-It also needs two other skills present, because its own `SKILL.md` is one line that delegates to them: [grilling](https://aihero.dev/skills-grilling) supplies the interview, [domain-modeling](https://aihero.dev/skills-domain-modeling) supplies the writing. Installing `grill-with-docs` alone gets you a skill that does not work.
+-
+-## The paper trail
++有话题想推敲时，输入 `/grill-with-docs`。`triage` 和架构审查也可以调用它。
+ 
+-Three things come out of a session, and they are not equal.
+-
+-| What resolved | Where it lands |
+-| --- | --- |
+-| A term: the project's own word for a thing | `CONTEXT.md`, inline, the moment it resolves |
+-| A decision that is hard to reverse, surprising without context, and a real trade-off | An ADR under `docs/adr/` |
+-| Everything else you decided | The conversation, and nowhere else |
+-
+-That third row is the one that catches people out. `CONTEXT.md` is a glossary and is deliberately kept as one: no implementation details, no [spec](https://www.aihero.dev/ai-coding-dictionary/spec), no scratch notes. ADRs are gated on all three conditions at once, so most decisions do not qualify and most sessions produce none. A session that yields a sharper glossary and zero ADRs is working as designed, but it means the bulk of what you agreed exists only in the [context window](https://www.aihero.dev/ai-coding-dictionary/context-window) you agreed it in. Hand that same conversation to [to-spec](https://aihero.dev/skills-to-spec) rather than [clearing](https://www.aihero.dev/ai-coding-dictionary/clearing) it.
+-
+-The glossary is the point. Domain language is the thing this skill is actually building: the project's own words, agreed once, so you, the agent and your colleagues stop paying to re-derive them. It is worth saying that not everyone agrees this buys you agent performance: the sharpest public pushback is that a term and its plain-English expansion get the same result from the [model](https://www.aihero.dev/ai-coding-dictionary/model), and that the vocabulary really compresses communication between the humans who share it. That reading still leaves the glossary valuable; it just moves the value.
++| 你要讨论什么 | 结果留在哪里 |
++|---|---|
++| 项目里需要统一的术语或长期有效的架构决定 | `domain-modeling` 按项目约定更新术语表或 ADR。 |
++| 关键决定留到下次讨论 | 记录已定、待定和下次先问什么。有写入许可时存到项目，否则留在回复里。不开工单。 |
++| 没有相关项目，或只想讨论 | 结果留在对话中，不创建文件。 |
+ 
+ ## Common questions
+ 
+-**Should I use this or `/wayfinder`?**
+-Scope decides it. Use this for anything you can settle in one session; use [wayfinder](https://aihero.dev/skills-wayfinder) when the effort is too big to hold in one, and it charts the work as a map of decision [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) first. Wayfinder is slower and denser, and reaching for it on a well-scoped feature is the common mistake. It does not replace this skill: it can drop into a grilling session for the parts of the map that suit one.
+-
+-**It ran, but no `CONTEXT.md` and no ADRs appeared.**
+-Two known causes. The mundane one: nothing qualified. ADRs need all three gates, and a session about a change with no new vocabulary genuinely has nothing to write. The real bug: when the skill runs inside another orchestration layer (a spec-driven-development wrapper, a multi-agent framework, a rule that invokes it as a step in someone else's pipeline), the file-writing half is reported to silently not happen, while the interview still runs. This is filed and unfixed. If you are in that setup, check the working directory before you trust the session's output.
++**有项目，但不想这轮改文件？**
+ 
+-**It asked everything at once, with no recommendations, and never mentioned `CONTEXT.md`.**
+-That is the skill failing to load its two dependencies. Because `SKILL.md` is a one-line delegation, an agent that does not pick up [grilling](https://aihero.dev/skills-grilling) and [domain-modeling](https://aihero.dev/skills-domain-modeling) guesses at what grilling means, and you get an undifferentiated question dump. Partial loading is the more confusing case: `grilling` loads, `domain-modeling` does not, and you get a good interview with no paper trail. It correlates with model and [effort](https://www.aihero.dev/ai-coding-dictionary/effort) level, and it is the most reported problem with this skill. If you suspect it, ask the agent directly which skills it loaded.
++告诉 Agent “只讨论”。提问方式不变，已定和未定的事项都留在对话里。
+ 
+-**Where did all my other decisions go?**
+-Into the conversation only. This is the most substantive open complaint about the skill: the glossary is not a spec, most answers do not earn an ADR, and there is no ledger tying each resolved answer through to a spec, a ticket and a test. Precise answers (ordering guarantees, negative requirements, numeric defaults) get softened into weaker prose downstream, and the result can look complete while missing the thing you actually decided. The mitigation available today is to keep the session and feed it straight to [to-spec](https://aihero.dev/skills-to-spec), and to re-read the spec against your own answers rather than assuming it captured them.
++**聊到一半，发现一次谈不完？**
+ 
+-**Can I point it at an existing repo that has no docs at all?**
+-Yes. This is the right skill for a codebase with no ADRs, no domain language and no design principles: invoke it and say "help me document my repo". The community pattern pairs it with [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) for building or repairing a `CONTEXT.md`. Expect to steer it: it will read code and ask you about what it finds, and you are the one who says which of the words already in the codebase are the right ones.
+-
+-**What should I do when the session ends?**
+-The skill's closing message tends to be open-ended, which is a known rough edge. In the main flow the answer is [to-spec](https://aihero.dev/skills-to-spec), in the same conversation. If the change is small enough to build immediately, go straight to [implement](https://aihero.dev/skills-implement) instead.
+-
+-**Why is it called that?**
+-Nobody is happy with the name. There is an open suggestion to rename it `grill-domain-model`, which describes the behaviour more honestly. Nothing has moved on it. If a rename ever lands, the docs page moves with it and the URL changes.
++先问前提已明确的问题。需要等前一个答案时，先记下待定问题，下次用 `/grill-with-docs` 接着问。之前用 `/wayfinder` 的讨论也用这个入口。把旧记录里的已定、待定和下次先问的内容带过来即可。
+ 
+ ## It's working if
+ 
+-- `CONTEXT.md` changes *during* the session, term by term, rather than appearing in one lump at the end.
+-- The glossary reads as pure vocabulary (your project's words with tight definitions) and contains no implementation detail or spec-like prose.
+-- Questions the codebase can answer get answered by reading the codebase, not asked of you.
+-- You get few or no ADRs, and the ones you get are decisions you would be annoyed to have to re-litigate.
+-- It challenges a word you used because your existing glossary defines it differently.
++- 每轮最多两个问题。问题有推荐选项，也说清推荐理由。
++- 代码或文档能回答的问题，Agent 先查证。
++- 结束时能区分已经决定的事和还要讨论的事。
+ 
+ ## Where it fits
+ 
+-`grill-with-docs` is the head of the main build chain:
+-
+-```txt
+-grill-with-docs → to-spec → to-tickets → implement → code-review
+-```
+-
+-It comes before anything is written down as a spec: it produces the shared understanding and settled vocabulary that [to-spec](https://aihero.dev/skills-to-spec) then synthesises without interviewing you again. Its close neighbours are [grill-me](https://aihero.dev/skills-grill-me), the same interview with no repo and no files, and [domain-modeling](https://aihero.dev/skills-domain-modeling), the glossary-and-ADR discipline it drives; both sit on the [grilling](https://aihero.dev/skills-grilling) primitive. Upstream of it, [wayfinder](https://aihero.dev/skills-wayfinder) charts efforts too large for one session and can hand parts of the map back down to it. When you're unsure which skill or flow fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
++`grill-with-docs` 负责把决定谈清楚。需要把已定内容写成规格时，用 [to-spec](https://aihero.dev/skills-to-spec)。只有需要分批交付时，才用 [to-tickets](https://aihero.dev/skills-to-tickets) 拆实现工单。不确定先做什么时，问 [ask-matt](https://aihero.dev/skills-ask-matt)。
+diff --git a/docs/engineering/implement.md b/docs/engineering/implement.md
+index 25f9980..16617ba 100644
+--- a/docs/engineering/implement.md
++++ b/docs/engineering/implement.md
+@@ -16,7 +16,7 @@ Where the work currently lives decides whether this is the right skill:
+ | A spec, not yet split up, and the build spans sessions | [to-tickets](https://aihero.dev/skills-to-tickets) first, then `/implement` per ticket |
+ | A spec, and the build is small | `/implement` directly against the spec |
+ | Only in the conversation you just had, and it's still small | `/implement` right there, in the same window |
+-| Not written down anywhere yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), or [grill-me](https://aihero.dev/skills-grill-me) if there's no codebase |
++| The target behaviour is still unclear | `grill-with-docs`, with or without a repo |
+ | One concrete behaviour you want test-first, with no spec | [tdd](https://aihero.dev/skills-tdd) directly |
+ | Already built, and you want it checked | [code-review](https://aihero.dev/skills-code-review) directly |
+ 
+@@ -26,7 +26,7 @@ The same-session case is worth naming because the skill's own first line doesn't
+ 
+ `implement` commits to the branch you are on. It does not create one, and it does not ask. Check you are on the branch you want the work on before you start.
+ 
+-If the tickets came from [to-tickets](https://aihero.dev/skills-to-tickets), the tracker they live on was configured by [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills). `code-review` reads the same configuration to find the originating spec at close-out.
++Pass the ticket path or tracker reference. `setup-workflow` configures the external tracker. `code-review` also accepts a local spec path.
+ 
+ ## What one run does
+ 
+@@ -90,8 +90,6 @@ Probably the ticket is too big rather than the skill being misused. A run does c
+ grill-with-docs → to-spec → to-tickets → implement → code-review
+ ```
+ 
+-Its neighbours are [to-tickets](https://aihero.dev/skills-to-tickets), which produces the tickets it consumes and declares the blocking edges that decide their order; [tdd](https://aihero.dev/skills-tdd), which it drives internally at each seam; and [code-review](https://aihero.dev/skills-code-review), which it runs before committing. It sits downstream of the planning skills and trusts them. It does not re-validate the shape of what it was handed, so a badly-structured map or a horizontally-layered ticket gets built as written.
+-
+-That trust is why [wayfinder](https://aihero.dev/skills-wayfinder) merges onto the chain at [to-spec](https://aihero.dev/skills-to-spec) rather than looping its map straight into `implement`. Go straight to `implement` from a map only when the effort turned out genuinely small.
++Its neighbours are [to-tickets](https://aihero.dev/skills-to-tickets), which produces the tickets it consumes and declares the blocking edges that decide their order; [tdd](https://aihero.dev/skills-tdd), which it drives internally at each seam; and [code-review](https://aihero.dev/skills-code-review), which it runs before committing. It sits downstream of planning and takes its input scope as given.
+ 
+ [ask-matt](https://aihero.dev/skills-ask-matt) is the router over the whole set when you are not sure which flow you are in.
+diff --git a/docs/engineering/improve-codebase-architecture.md b/docs/engineering/improve-codebase-architecture.md
+index 076fad0..acd7244 100644
+--- a/docs/engineering/improve-codebase-architecture.md
++++ b/docs/engineering/improve-codebase-architecture.md
+@@ -22,7 +22,7 @@ It sits outside the build loop: it is not a step in the main loop but something
+ Where it is confusable with siblings:
+ 
+ - For designing one module you have already chosen, use [codebase-design](https://aihero.dev/skills-codebase-design): that is the bench, this is the survey that finds what to put on it.
+-- For a whole effort too big to hold in one session, use [wayfinder](https://aihero.dev/skills-wayfinder).
++- For deciding the direction of a larger effort, use `grill-with-docs`. The same discussion can continue across sessions.
+ - For "this specific thing is broken," use [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs). It hands back here when the real finding is that there is no good seam to lock the bug down.
+ 
+ ## Prerequisites
+@@ -47,7 +47,7 @@ The report ends with a **Top recommendation** (the one it would tackle first), a
+ 
+ ## What happens after you pick one
+ 
+-Picking a candidate starts a [grilling](https://aihero.dev/skills-grilling) session over it: constraints, what sits behind the seam, which tests survive, what the deepened interface should look like. The output of that session is a decision, not a diff. From there the normal flow applies: take the decision into [to-spec](https://aihero.dev/skills-to-spec), then [to-tickets](https://aihero.dev/skills-to-tickets), then [implement](https://aihero.dev/skills-implement).
++Picking a candidate starts `grill-with-docs`. Discuss constraints, the module boundary, and what tests should observe. The result is a decision. Write a spec or split into tickets only when the work needs it.
+ 
+ ## Common questions
+ 
+@@ -98,4 +98,4 @@ There is no good answer shipped with the skill. The recurring request is for a `
+ 
+ ## Where it fits
+ 
+-`improve-codebase-architecture` is **periodic maintenance**: run it every few days, outside any chain, to queue up work rather than to do it. Its neighbours are [codebase-design](https://aihero.dev/skills-codebase-design), which owns the depth-and-seam vocabulary every candidate is written in, [grilling](https://aihero.dev/skills-grilling), which walks the decision tree once you have chosen a candidate, and [domain-modeling](https://aihero.dev/skills-domain-modeling), which keeps `CONTEXT.md` and the ADRs current as the decision settles. What it produces is an idea, which re-enters the main build flow at [grill-with-docs](https://aihero.dev/skills-grill-with-docs) or [to-spec](https://aihero.dev/skills-to-spec). For which skill fits a situation, [ask-matt](https://aihero.dev/skills-ask-matt) is the router over the whole set.
++`improve-codebase-architecture` is periodic maintenance. Use `codebase-design` for the design vocabulary and `grill-with-docs` to discuss the candidate and record project decisions.
+diff --git a/docs/engineering/plan-understanding-quiz.md b/docs/engineering/plan-understanding-quiz.md
+index 78b100d..6b3c157 100644
+--- a/docs/engineering/plan-understanding-quiz.md
++++ b/docs/engineering/plan-understanding-quiz.md
+@@ -11,8 +11,7 @@ Type `/plan-understanding-quiz`, or the agent reaches for it automatically after
+ | Your situation | Reach for |
+ | --- | --- |
+ | The plan is approved and its trade-offs need a shared mental model | `plan-understanding-quiz` |
+-| Requirements or design choices are still unresolved | [grilling](https://aihero.dev/skills-grilling) |
+-| The work is too large for one session and needs a decision map | [wayfinder](https://aihero.dev/skills-wayfinder) |
++| Requirements or design choices are still unresolved | `grill-with-docs` |
+ | Code already exists and needs review | [kiss-review](https://aihero.dev/skills-kiss-review) or [code-review](https://aihero.dev/skills-code-review) |
+ 
+ The useful questions cover mechanisms, component boundaries, preserved constraints, rejected alternatives, and operational consequences. They test decisions rather than wording from the plan.
+diff --git a/docs/engineering/prototype.md b/docs/engineering/prototype.md
+index 03703ca..74a9e9f 100644
+--- a/docs/engineering/prototype.md
++++ b/docs/engineering/prototype.md
+@@ -10,8 +10,6 @@ Type `/prototype`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/ag
+ 
+ Reach for it the moment you hit a question you can't settle by talking: a state machine whose edge cases you can't hold in your head, a screen you can't picture until you see three versions side by side. [Grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) sessions balloon on exactly these questions: the agent rephrases, you guess, and the scope grows to fill the uncertainty. Stop grilling, build the throwaway version, look at it, then answer in one line. If instead something already built is misbehaving and you want to know why, use [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs); prototyping explores what to build, not why the built thing is broken.
+ 
+-You will also arrive here without choosing to. [wayfinder](https://aihero.dev/skills-wayfinder) files `prototype` decision [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) on its map, and working one is this skill.
+-
+ ## Two branches
+ 
+ The question picks the branch, and the branches produce very different artifacts:
+@@ -60,8 +58,4 @@ It can be, if you prototype questions you could have answered by talking, or let
+ 
+ ## Where it fits
+ 
+-`prototype` is a **reach-for-it-anytime standalone**: you drop into it to settle one design question, then drop back out, and it is also machinery another skill runs on.
+-
+-Its largest consumer is [wayfinder](https://aihero.dev/skills-wayfinder). A wayfinder map is made of **decision tickets**, and `prototype` is one of the four types a ticket can be: the one used when the blocking question is "how should this look" or "how should it behave", which no amount of discussion resolves. Wayfinder raises the fidelity of a foggy discussion by making something concrete to react to, and this skill is how that concrete thing gets built. A prototype ticket is resolved by the answer, and the prototype is linked from the map as an asset.
+-
+-The other neighbours are upstream and downstream of that. [grill-me](https://aihero.dev/skills-grill-me) and [grill-with-docs](https://aihero.dev/skills-grill-with-docs) answer grillable questions; the ungrillable ones come here instead, and the one-line answer goes back into the interview. Downstream, a validated state model or UI direction becomes settled input for [to-spec](https://aihero.dev/skills-to-spec), which can inline the decision-rich snippet the prototype produced rather than describing it in prose. For anything else, [ask-matt](https://aihero.dev/skills-ask-matt) routes you over the whole set.
++Use `prototype` on its own or during a `grill-with-docs` discussion when a concrete example can settle one question. Bring the observation and a link back into the discussion, and include the relevant decision or example in a later spec.
+diff --git a/docs/engineering/research.md b/docs/engineering/research.md
+index a2b2074..f42ee2e 100644
+--- a/docs/engineering/research.md
++++ b/docs/engineering/research.md
+@@ -13,10 +13,10 @@ Reach for it when the next step is *finding something out* from outside the work
+ | What you need | Reach for |
+ | --- | --- |
+ | An external fact a decision is waiting on | `research` |
+-| A decision made *with* you, by interview | [grilling](https://aihero.dev/skills-grilling) |
++| A decision made *with* you, by interview | `grill-with-docs` |
+ | A durable architecture decision, written into `CONTEXT.md` and ADRs | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
+ | To find out whether an approach works in your codebase | [prototype](https://aihero.dev/skills-prototype) |
+-| A plan too big to hold in one session | [wayfinder](https://aihero.dev/skills-wayfinder) |
++| Design decisions still open, even across sessions | `grill-with-docs` |
+ 
+ The line between `research` and `grill-with-docs` is the **shelf life of what comes back**. Research produces short-lived assets: what this library's auth mechanism does as of this week. An ADR records a decision you keep. If what you are producing is a decision rather than a fact, you are [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling), not researching.
+ 
+@@ -56,10 +56,6 @@ You can, and a two-line prompt saying exactly that was the practice this skill r
+ 
+ There is no stopping criterion in the skill, and this shows up as two complaints that look opposite but are the same gap: agents that go far too deep, and agents that cover a topic broadly while missing the one specific detail that mattered. One practitioner put it as "deep-research skills are a bit too deep sometimes. And telling an agent to research usually results in missing crucial details." Scoping is on you. A narrow, answerable question (one API, one behaviour, one version claim) comes back far better than "research X".
+ 
+-**`/wayfinder` created research tickets. Do I resolve those myself?**
+-
+-No, it now fires them for you. In the unreleased changes since v1.1, a charting session spawns a `/research` subagent per research ticket and burns them down in parallel, capturing findings on a throwaway `research/<name>` branch with a [context pointer](https://www.aihero.dev/ai-coding-dictionary/context-pointer) from the ticket. Research tickets are the one exception to wayfinder's one-ticket-per-session rule, because they are [AFK](https://www.aihero.dev/ai-coding-dictionary/afk): nothing waits on you. Two known snags with those branches: the subagent has been seen opening a draft PR from a branch that is never meant to merge ([issue #576](https://github.com/mattpocock/skills/issues/576)), and deleting the branch later breaks the context pointers the tickets hold.
+-
+ ## It's working if
+ 
+ - Your own session keeps going. If you are sitting watching it read, the delegation didn't happen.
+@@ -70,4 +66,4 @@ No, it now fires them for you. In the unreleased changes since v1.1, a charting
+ 
+ ## Where it fits
+ 
+-A reach-for-it-anytime standalone that feeds the thinking skills rather than sitting in the build chain. Its file is something to take *into* the flow: [grilling](https://aihero.dev/skills-grilling) and [grill-with-docs](https://aihero.dev/skills-grill-with-docs) ask sharper questions when the facts are already on the table, and [to-spec](https://aihero.dev/skills-to-spec) can synthesise against it. [wayfinder](https://aihero.dev/skills-wayfinder) is the one skill that invokes it directly, resolving each research ticket on its map with a `/research` subagent. For the whole map, see [ask-matt](https://aihero.dev/skills-ask-matt).
++Research is a standalone tool. Bring the findings to `grill-with-docs` to weigh a decision, or to `to-spec` when the decision is settled.
+diff --git a/docs/engineering/setup-matt-pocock-skills.md b/docs/engineering/setup-matt-pocock-skills.md
+deleted file mode 100644
+index d7f4933..0000000
+--- a/docs/engineering/setup-matt-pocock-skills.md
++++ /dev/null
+@@ -1,94 +0,0 @@
+-## What it does
+-
+-`setup-matt-pocock-skills` answers three questions about one repo: where issues live, what the triage labels are called, and where the domain docs sit. It records the answers as markdown files under `docs/agents/`.
+-
+-Those files are the only thing that varies between repos. The skills themselves are identical everywhere; they read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why no skill file ever needs editing to point it somewhere else. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with zero changes to the skills.
+-
+-It is a prompt-driven skill, not a deterministic script. It reads your `git remote`, your existing `CLAUDE.md`, your existing `CONTEXT.md`, proposes what it found, and waits for you to confirm before writing anything.
+-
+-## When to reach for it
+-
+-You invoke this by typing `/setup-matt-pocock-skills`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own. It is deliberately marked non-invokable, so no other skill can fire it for you.
+-
+-Reach for it once per repo, before the first use of any other engineering skill. If [triage](https://aihero.dev/skills-triage), [to-spec](https://aihero.dev/skills-to-spec), [to-tickets](https://aihero.dev/skills-to-tickets) or [wayfinder](https://aihero.dev/skills-wayfinder) start guessing where your issues go, or apply labels your tracker doesn't have, they have not been set up here yet. A repo already halfway through a project is a fine place to run it; the skill reads what is already there and no earlier work is wasted.
+-
+-## Prerequisites
+-
+-It writes into the repo you run it in:
+-
+-| It writes | Where |
+-| --- | --- |
+-| `issue-tracker.md` | `docs/agents/` |
+-| `domain.md` | `docs/agents/` |
+-| `triage-labels.md` | `docs/agents/`, only when the `triage` skill is installed |
+-| An `## Agent skills` block | whichever of `CLAUDE.md` / `AGENTS.md` already exists |
+-
+-All of it is committed markdown. There is no user-level or global mode: the config lives in the repo, so every repo gets its own copy.
+-
+-## The three decisions
+-
+-It leads each section with the recommended answer, and skips whatever exploration already settled. Most runs are two confirmations and done.
+-
+-| Decision | What it proposes | When it actually asks |
+-| --- | --- | --- |
+-| **Issue tracker** | the one matching your `git remote` | always: this is the one real choice |
+-| **Triage labels** | keep the five canonical names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) | only if the `triage` skill is installed |
+-| **Domain docs** | single-context: one `CONTEXT.md` plus `docs/adr/` at the root | only if it spots monorepo signals, and then it offers a multi-context `CONTEXT-MAP.md` |
+-
+-The tracker options:
+-
+-| Option | Where issues live | Needs |
+-| --- | --- | --- |
+-| **GitHub** | the repo's GitHub Issues | the `gh` CLI |
+-| **GitLab** | the repo's GitLab Issues | the `glab` CLI |
+-| **Local markdown** | files under `.scratch/<feature>/` in this repo | nothing: no remote at all |
+-| **Other** | wherever you say | one paragraph from you describing the workflow |
+-
+-The first three ship as templates in the skill and work out of the box. Local markdown is a first-class option, not a fallback: a solo project with no remote is fully supported. One caveat is worth repeating: don't use local markdown if you're using GitHub. They are alternatives, not layers.
+-
+-"Other" is not a stub either. It is the reason Jira, Linear, Azure DevOps and Beads all work: you describe the workflow, the skill records your prose in `docs/agents/issue-tracker.md`, and the downstream skills follow the prose. The community has already done this: a Jira-over-[MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) variant, a Gitea CLI shaped like `gh`, a hand-built local dashboard.
+-
+-## Common questions
+-
+-**Do I have to use GitHub?**
+-
+-No. GitHub, GitLab and local markdown under `.scratch/` all ship as ready-made templates, and anything else works through the "other" path. This is the most-repeated question in the record, in roughly these words: *"hard locked to github"*, *"can I use GitLab / Jira"*, *"what about Azure DevOps"*. The answer every time is that the tracker is a setup answer, not a skill property.
+-
+-**Do I need to re-run it after updating the skills?**
+-
+-Asked directly after v1.1, Matt said yes. The skill's own closing message is softer: it tells you re-running is only needed to switch trackers or start over. Both are defensible and the reason for the gap is real: the seed templates change between versions, so a `docs/agents/issue-tracker.md` written by an older release can go stale against the skills now reading it. If a downstream skill starts doing something the docs describe differently, re-running is the cheap fix.
+-
+-**It wrote to `CLAUDE.md`, but I'm on Codex.**
+-
+-Known gap, still open. The file-selection rule is "edit `CLAUDE.md` if it exists, else `AGENTS.md`": it checks which file exists, not which [harness](https://www.aihero.dev/ai-coding-dictionary/harness) is running. A repo with a `CLAUDE.md` left over from Claude Code will get its `## Agent skills` block somewhere Codex never reads. Two workarounds are in circulation: move the block to `AGENTS.md` by hand, or keep `AGENTS.md` canonical and make `CLAUDE.md` a one-line pointer at it. If neither file exists, the skill asks you which to create rather than picking, which has confused people who expected it to just decide.
+-
+-**It didn't create my triage labels.**
+-
+-It doesn't. `docs/agents/triage-labels.md` is a *mapping*: it tells `/triage` which strings in your tracker correspond to the five canonical roles. It does not run `gh label create`. On a fresh GitHub repo the labels genuinely do not exist yet, and this has been filed as a bug more than once. Two follow-ons:
+-
+-- If your tracker already uses the canonical names, the mapping is an identity table and there is nothing to configure. That is the intended common case, not a missing step.
+-- [wayfinder](https://aihero.dev/skills-wayfinder)'s `wayfinder:map` and `wayfinder:<type>` labels are not created here either, and `gh issue create --label <missing>` fails outright rather than creating the label. Create them by hand before the first wayfinder run on a GitHub repo.
+-
+-**Can I configure the other skills' behaviour here ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) cadence, question format, tone)?**
+-
+-No. It configures three things: tracker, labels, doc layout. There have been direct requests to make it the home for per-user preferences, and the standing answer is that skills stay opinionated: *"Config is death."* Preferences belong in your `CLAUDE.md` as plain instructions, which every skill already reads.
+-
+-**Can I keep the config in `~/.claude` instead of committing it to every repo?**
+-
+-Not today. There is an open request for exactly this from someone running the skills across many repos, and no user-level mode exists. Every repo carries its own `docs/agents/`.
+-
+-**Isn't it strange to have a skill that configures the other skills?**
+-
+-One long-standing complaint says yes, in these words: *"having a skill to set up the other skill does not feel right to me: that means the LLM is configuring its own skills."* The trade is real and acknowledged: the alternative to a setup step is duplicating tracker instructions into every skill that touches issues. The output is inspectable, editable markdown, which is the mitigation: you can read every file it wrote and change it by hand, and day-to-day tweaks are exactly that, not another run.
+-
+-## It's working if
+-
+-- `docs/agents/issue-tracker.md` and `docs/agents/domain.md` exist, plus `triage-labels.md` if `triage` is installed.
+-- An `## Agent skills` section appears in the instruction file your harness actually reads, with a one-line summary pointing at each of those files.
+-- The tracker it proposed matches the remote you really use, and the label strings match labels that really exist in your tracker.
+-- Afterwards, `/to-tickets` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.
+-- Nothing in the skill files themselves changed. If setup edited a `SKILL.md`, something went wrong.
+-
+-## Where it fits
+-
+-`setup-matt-pocock-skills` is the **run-once setup** for the engineering flow, the precondition everything else assumes rather than a step in the chain. Its neighbours are its readers: [triage](https://aihero.dev/skills-triage), which applies the label vocabulary written here; [to-spec](https://aihero.dev/skills-to-spec) and [to-tickets](https://aihero.dev/skills-to-tickets), which publish into the tracker named here; and [wayfinder](https://aihero.dev/skills-wayfinder), which reads the "Wayfinding operations" section of the same tracker file to know how maps and child [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) are stored. The domain-doc layout it records is the one [domain-modeling](https://aihero.dev/skills-domain-modeling) fills in later: it creates `CONTEXT.md` and ADRs lazily, when a term or decision actually gets resolved, so an empty repo after setup is the expected state. For which skill to reach for next, [ask-matt](https://aihero.dev/skills-ask-matt) routes the whole set.
+diff --git a/docs/engineering/setup-workflow.md b/docs/engineering/setup-workflow.md
+new file mode 100644
+index 0000000..38fb4fb
+--- /dev/null
++++ b/docs/engineering/setup-workflow.md
+@@ -0,0 +1,27 @@
++## What it does
++
++`setup-workflow` 为当前项目配置个人开发工作流。它先读取已有规则，提出需要改的文件。你确认后，它才写入。
++
++## When to reach for it
++
++需要为新项目配置规则，或给现有项目指定任务位置、领域文档或分诊标签时，输入 `/setup-workflow`。小任务可以直接在当前会话做完。
++
++## Common questions
++
++**必须选任务平台吗？**
++
++不用。只在会话里做事可以留空。需要保存规格或小票时，推荐本地 Markdown。已经用 GitHub、GitLab 或 Multica 的项目可以沿用。
++
++**会创建远程事项或覆盖旧规则吗？**
++
++初始化只写你确认的项目文件。它保留其他规则，不创建远程事项，也不安装工具。
++
++## It's working if
++
++- 项目规则入口指向实际存在的 `docs/agents/` 配置。
++- 重复初始化不会多出一份配置。
++- 不需要配置的部分保持原样。
++
++## Where it fits
++
++这是按需使用的项目设置，不是开发主线的一步。`triage` 会读取任务位置和标签配置。`to-spec` 和 `to-tickets` 默认保存到本地，向外部平台发布时才读取任务配置。
+diff --git a/docs/engineering/to-spec.md b/docs/engineering/to-spec.md
+index e72c71c..9aec489 100644
+--- a/docs/engineering/to-spec.md
++++ b/docs/engineering/to-spec.md
+@@ -1,6 +1,6 @@
+ ## What it does
+ 
+-`to-spec` turns the conversation you have just had into a **[spec](https://www.aihero.dev/ai-coding-dictionary/spec)**, and publishes it to your issue tracker as a single issue.
++`to-spec` turns settled discussion into a written [spec](https://www.aihero.dev/ai-coding-dictionary/spec). By default it saves the spec locally and does not publish anything.
+ 
+ It does not interview you. By the time you reach for it the deciding is already done, so it synthesises what is known (from the thread, from the codebase, from your `CONTEXT.md` and ADRs) rather than opening a fresh round of questions. The spec is a record of decisions already made, not a place where new ones get made.
+ 
+@@ -8,18 +8,18 @@ It does not interview you. By the time you reach for it the deciding is already
+ 
+ You invoke this by typing `/to-spec`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own.
+ 
+-Reach for it when the build is too big for one agent [session](https://www.aihero.dev/ai-coding-dictionary/session) and has to survive being split across several. That is the whole trigger:
++Write a spec for work that others will use, or when the requirements need a written agreement. Decide separately whether to split the work.
+ 
+ | Where you are | What to run |
+ | --- | --- |
+ | You haven't decided anything yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) first |
+-| Decided, and the work fits one [context window](https://www.aihero.dev/ai-coding-dictionary/context-window) | [implement](https://aihero.dev/skills-implement): skip the spec |
+-| Decided, and the work spans several sessions | `/to-spec`, then [to-tickets](https://aihero.dev/skills-to-tickets) |
+-| A [wayfinder](https://aihero.dev/skills-wayfinder) map has cleared | `/to-spec #<map_issue>` |
++| Decided, small, and only for you | [implement](https://aihero.dev/skills-implement): work in the current session |
++| Decided, and the spec is worth writing | `/to-spec`. Use `to-tickets` only if delivery needs separate tasks. |
++| A discussion across sessions has settled the decisions | Use `/to-spec` with the discussion notes and links to any existing decision records |
+ 
+ ## Prerequisites
+ 
+-`to-spec` publishes the spec as an issue, so [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) must have configured a tracker and the triage-label vocabulary for this repo first. Either kind works: a real tracker like GitHub, or local markdown files under `.scratch/`, which is supported out of the box.
++Local specs need no task platform. To publish, configure the target and publishing workflow with `setup-workflow`.
+ 
+ ## The spec is a decision record
+ 
+@@ -38,14 +38,15 @@ Those agreed seams then travel. [tdd](https://aihero.dev/skills-tdd) works only
+ **Where did `/to-prd` go?**
+ It is this skill, renamed in v1.1. "Spec" is now the single through-line term, and the old `to-prd` slug is dead; reinstall under the new name. The pair that replaced the old vocabulary is *spec* and *tickets*: the spec is the destination and the decisions that fix it, the [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) are the execution steps that get there. If you pivot, delete the unfinished tickets and keep the spec.
+ 
+-**Why does the spec get the `ready-for-agent` label? I don't want an agent implementing off it.**
+-The label means "no further triage needed": the document is complete enough for an agent to work from. It is an input designation, not a work order. But if you run [AFK](https://www.aihero.dev/ai-coding-dictionary/afk) agents that poll for `ready-for-agent`, that distinction isn't visible to them, and they will happily try to build the whole spec in one run instead of picking up the ticket slices. This is the most-reported rough edge on the skill. Until it changes, exclude the parent spec explicitly in your AFK agent's prompt, or strip the label once `/to-tickets` has run.
++**Does saving a spec start work?**
++No. Saving the spec creates a local record. Publishing the spec, splitting tickets, and assigning work are separate actions.
+ 
+ **Why not go straight from grilling to `/to-tickets` and skip the spec?**
+-Often you should; the spec earns its step only on multi-session work. Where it pays is that the tickets are disposable and the spec isn't: each ticket is sized for one fresh context window and gets deleted or closed, while the spec stays as the one place the reasoning behind them lives. On a single-session change that buys you nothing, and you have paid an extra synthesis step where the [model](https://www.aihero.dev/ai-coding-dictionary/model) can drift. Go grilling → `/implement`.
++A spec is useful when other people will use the result or when the decisions need a written record. For a small change with a clear goal, go straight to `/implement`.
+ 
+-**I just finished a wayfinder map. What do I feed it?**
+-The main map issue: `/to-spec #<map_issue>`, not the individual decision tickets. [wayfinder](https://aihero.dev/skills-wayfinder) produces decisions rather than deliverables, scattered across a map; `to-spec` is the step that collapses them into one buildable document. Looping the map straight into `/implement` throws that collapse away.
++**What do I give it after a discussion across sessions?**
++
++Pass the settled decisions and links to any existing project records. If a pending question would change the spec, settle it in `grill-with-docs` first.
+ 
+ **Is the spec for me to review, or is it just for the agent?**
+ Mostly for the agent, and it reads that way: complete, dense, reference-heavy. The parts worth your eyes are the seams and the out-of-scope section, because those are the two places a wrong decision is cheapest to catch and most expensive to discover later. Reading the whole thing end to end is a real complaint people have, and there is no summary mode: the honest answer is that if the spec surprises you, the grilling was too shallow, not the spec too long.
+@@ -60,7 +61,7 @@ Less well, and this is a known limitation. The template leans hard on user stori
+ No to both. It reads and respects the ADRs covering the area it touches, but it doesn't link them, and it doesn't search the tracker for overlapping issues before drafting, so a spec can quietly duplicate work someone already filed. Search the tracker yourself first if the area is busy.
+ 
+ **`/to-tickets` couldn't read my spec: it kept truncating.**
+-Very large specs can outgrow what a tracker issue will serve back cleanly, and there is no local copy to fall back on. The fix is context hygiene: don't [clear](https://www.aihero.dev/ai-coding-dictionary/clearing) or [compact](https://www.aihero.dev/ai-coding-dictionary/compaction) between `/to-spec` and `/to-tickets`. Run them in the same window and the spec never has to be re-fetched at all.
++Pass the local spec path to `to-tickets` if the external copy is truncated. The spec is saved locally before optional publishing.
+ 
+ ## It's working if
+ 
+@@ -72,10 +73,10 @@ Very large specs can outgrow what a tracker issue will serve back cleanly, and t
+ 
+ ## Where it fits
+ 
+-`to-spec` is a step in the main build chain, and only on the multi-session branch of it:
++`to-spec` saves the decisions after discussion. It does not require tickets or another session:
+ 
+ ```txt
+ grill-with-docs → to-spec → to-tickets → implement → code-review
+ ```
+ 
+-Its neighbours upstream are [grill-with-docs](https://aihero.dev/skills-grill-with-docs), which does the deciding this skill only records, and [wayfinder](https://aihero.dev/skills-wayfinder), whose finished map merges onto the chain right here. Downstream, [to-tickets](https://aihero.dev/skills-to-tickets) cuts the spec into tracer-bullet tickets for [implement](https://aihero.dev/skills-implement) to build. When you're unsure which skill or flow fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
++Upstream, `grill-with-docs` does the deciding this skill only records. Downstream, [to-tickets](https://aihero.dev/skills-to-tickets) cuts the spec into tracer-bullet tickets for [implement](https://aihero.dev/skills-implement) to build. When you're unsure which skill fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+diff --git a/docs/engineering/to-tickets.md b/docs/engineering/to-tickets.md
+index 6f6f894..aa68705 100644
+--- a/docs/engineering/to-tickets.md
++++ b/docs/engineering/to-tickets.md
+@@ -1,6 +1,6 @@
+ ## What it does
+ 
+-`to-tickets` takes a plan, a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), or the conversation you are in, and breaks it into a set of **[tickets](https://www.aihero.dev/ai-coding-dictionary/ticket)** on your issue tracker. Each ticket declares its **blocking edges**: the other tickets that have to finish before it can start.
++`to-tickets` splits a plan, spec, or conversation into separately verifiable tickets. Each ticket lists what blocks it. Save them locally by default, or publish them to a selected, configured tracker.
+ 
+ Every ticket is a **tracer bullet**: a narrow but complete path through every layer of the change (schema, API, UI, tests) that can be demoed on its own the moment it lands. That is the constraint that makes it behave differently from the obvious way to split work, which is to cut one layer at a time and integrate at the end. It also sizes each ticket to fit in a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), because the thing that will pick the ticket up is a [session](https://www.aihero.dev/ai-coding-dictionary/session) that has never seen your spec.
+ 
+@@ -10,17 +10,16 @@ You invoke this by typing `/to-tickets`. The [agent](https://www.aihero.dev/ai-c
+ 
+ | Where you are | What to run |
+ | --- | --- |
+-| You have a spec issue and the build spans several sessions | `/to-tickets`, or `/to-tickets #<spec_issue>` |
++| You have a spec and need separate deliveries | Pass its local path or configured tracker reference to `/to-tickets` |
+ | The plan is only in the conversation, never written up | `/to-tickets` reads the thread directly, no spec needed |
+ | The whole change fits in one context window | [implement](https://aihero.dev/skills-implement), skip the tickets |
+ | Nothing is decided yet | [grill-with-docs](https://aihero.dev/skills-grill-with-docs), then [to-spec](https://aihero.dev/skills-to-spec) |
+-| A [wayfinder](https://aihero.dev/skills-wayfinder) map has cleared | [to-spec](https://aihero.dev/skills-to-spec) first, to collapse the map, then `/to-tickets` |
+ 
+ Tickets that `to-tickets` produced are agent-ready by construction. Don't run [triage](https://aihero.dev/skills-triage) over them. Triage is for work that arrived from someone else.
+ 
+ ## Prerequisites
+ 
+-`to-tickets` publishes into a tracker, so [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) must have configured one for this repo, along with the triage-label vocabulary. Either kind works: a real tracker like GitHub or Linear, or local markdown files under `.scratch/`, which is supported out of the box.
++Local Markdown needs no setup. For external publishing, `setup-workflow` records the target and its dependency conventions.
+ 
+ ## Tracer bullets, not layers
+ 
+@@ -71,13 +70,13 @@ Same class of problem, [reported in issue #513](https://github.com/mattpocock/sk
+ They did, and that was a bug: a single shared file also raced when parallel agents wrote to it. Local mode now writes one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, in dependency order, matching the layout the local tracker template already described. The `NN` prefix is a real ticket ID, so `/implement 03` works instead of retyping a long title.
+ 
+ **It kept truncating when it tried to read my spec.**
+-A very large spec can outgrow what a tracker issue serves back cleanly, and there is no local copy to fall back on, so the agent then burns [tool calls](https://www.aihero.dev/ai-coding-dictionary/tool-call) re-fetching chunks and never reaches the end. Don't [clear](https://www.aihero.dev/ai-coding-dictionary/clearing) or [compact](https://www.aihero.dev/ai-coding-dictionary/compaction) between `/to-spec` and `/to-tickets`. Run them in the same context window and the spec never has to be fetched back at all.
++Pass the local spec path when an external tracker truncates the spec. If you are still in the same session, you can also use the discussion already in context.
+ 
+ **The acceptance criteria graded nothing: some passed before any work was done.**
+ The template asks for criteria and says nothing about whether they can fail, so this happens. Three shapes recur: a criterion already true at the base commit, a criterion that can only be satisfied by work another ticket owns, and one that restates the request rather than deriving from the artifact. Vertical slicing prevents most of it (a slice that delivers behaviour which didn't exist before is red at the base commit by construction), but the check is worth doing by hand. For each criterion, name the observation that would show it false, and confirm it fails at the commit the implementer starts from.
+ 
+ **The tickets are published. How do I actually run them?**
+-The skill stops at the artifact, and there is no auto-dispatch mode. Dispatch is manual: look at the board, count the tickets with no open blockers, and open that many agent sessions. One ticket per fresh context, cleared between them. Be aware that [implement](https://aihero.dev/skills-implement) does not reliably close or check off the ticket when it finishes, on GitHub or in local markdown, so the ticket's state is yours to update.
++The skill records tickets without assigning or starting them. Start with any ticket that has no open prerequisites. Consider background agents only for work large enough to justify the handoff.
+ 
+ ## It's working if
+ 
+diff --git a/docs/engineering/triage.md b/docs/engineering/triage.md
+index 10ddf79..43a5331 100644
+--- a/docs/engineering/triage.md
++++ b/docs/engineering/triage.md
+@@ -20,7 +20,7 @@ You invoke this by typing `/triage` and then describing what you want in plain l
+ 
+ ## Prerequisites
+ 
+-`triage` reads and writes your issue tracker, so [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) has to have configured that tracker and its label vocabulary first. The role names below are **canonical**; the label strings in your tracker may differ, and the mapping is what setup provides. If your tracker already uses the canonical names exactly, there is nothing to map and nothing to set up.
++`triage` reads the project's tracker and its label mapping. Use `setup-workflow` to record them. Keep the labels the project already uses.
+ 
+ The tracker config also decides whether external pull requests count as a request surface, and who counts as external. That flag defaults to off and is no longer a setup question, so flip it in `docs/agents/issue-tracker.md` if you want PRs in scope.
+ 
+@@ -71,7 +71,7 @@ No. They are already agent-ready, because `to-tickets` applies the `ready-for-ag
+ Only if you have inbound work. `triage` predates that spine and does a different job: it is the lane for reports other people filed. If everything in your tracker came out of your own planning, you will rarely open it. If you maintain anything public, or your team files bugs at you, it is the front door. The main use is open-source repos taking issues from external contributors.
+ 
+ **The agent tried to apply `ready-for-agent` and `gh` said the label doesn't exist.**
+-Known open bug ([#616](https://github.com/mattpocock/skills/issues/616)). `setup-matt-pocock-skills` writes the label vocabulary into `docs/agents/triage-labels.md`, but does not create the labels in your tracker. Create the five state labels and two category labels yourself, once, with `gh label create` or the tracker's UI, and it stops. There is a community fix branch linked from the issue that hasn't been merged.
++`setup-workflow` records existing label names. It does not create labels on a remote tracker.
+ 
+ **Five states aren't enough: what about blocked, or deferred, or implemented?**
+ This is the most-filed gap on the skill, in three shapes. An issue that is fully specified but waiting on another issue to close ([#139](https://github.com/mattpocock/skills/issues/139)), where the reporter's complaint was that `ready-for-agent` is "technically true" there but misleading, so an agent picks it up and hits a wall. Trigger-gated future work that is intended but not actionable yet ([#297](https://github.com/mattpocock/skills/issues/297)). And a terminal state for "implemented, awaiting verification", without which an AFK runner can re-queue finished tickets. Matt has agreed the blocked case is real and is undecided on the name (`blocked` versus `paused`). None of it has shipped. The workaround people use is a repo-local extra label alongside the category, which keeps the canonical state slot occupied by something honest at the cost of the skill not knowing about it. One community derivative goes further, adding `needs-slicing`, `tracking` and effort labels. That works, but it is theirs, not the skill's.
+@@ -96,4 +96,4 @@ Yes, the tracker is config, not a hard-coded assumption, and people run it again
+ 
+ ## Where it fits
+ 
+-`triage` is an **on-ramp**, not a step in the main chain. The main flow runs from an idea you had (grill, spec, tickets, implement, review), and `triage` is the parallel lane for work that arrived instead. It merges at the same place: an issue labelled `ready-for-agent` with a brief on it, which [implement](https://aihero.dev/skills-implement) picks up exactly as it would a ticket from [to-tickets](https://aihero.dev/skills-to-tickets). When a request needs sharpening before it can be briefed, `triage` runs [grilling](https://aihero.dev/skills-grilling) and [domain-modeling](https://aihero.dev/skills-domain-modeling) together, a round of questions at a time, so decisions land in `CONTEXT.md` and the ADRs as they're made. When you're not sure which lane you are in, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
++Use `triage` for incoming reports and requests. If a request needs discussion before it is ready, it invokes `grill-with-docs`. Use `implement` once the outcome is clear enough to build.
+diff --git a/docs/engineering/wayfinder.md b/docs/engineering/wayfinder.md
+deleted file mode 100644
+index 1efc4b1..0000000
+--- a/docs/engineering/wayfinder.md
++++ /dev/null
+@@ -1,103 +0,0 @@
+-## What it does
+-
+-`wayfinder` takes an effort too big for one agent [session](https://www.aihero.dev/ai-coding-dictionary/session): an idea whose **destination** you can name but whose route you cannot yet see, and charts it as a shared **map** of **decision tickets** on your issue tracker, then resolves them one at a time until the way is clear.
+-
+-It plans, it does not do. Every ticket holds a question whose resolution is a decision, not a slice of a build to execute, and the map is finished when nothing is left to decide before someone goes and builds the thing. That one rule is what separates a wayfinder ticket from an ordinary implementation [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), and it is the rule agents break most often. When the map clears, wayfinder hands off; it does not carry on into code.
+-
+-## When to reach for it
+-
+-You invoke this by typing `/wayfinder`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own.
+-
+-It is the heaviest, densest flow in the set, so the trigger is narrow: the effort has to be genuinely larger than one agent session can hold, and the route to the destination has to be foggy. The split is a clean one: `/grill-with-docs` for single-session planning, `/wayfinder` for multi-session planning.
+-
+-| What you have in front of you | What to run |
+-| --- | --- |
+-| A well-scoped feature you can settle in one sitting | [grill-me](https://aihero.dev/skills-grill-me), or [grill-with-docs](https://aihero.dev/skills-grill-with-docs) when there is a codebase |
+-| A greenfield project, or a build spanning many sessions, with the route still unclear | `/wayfinder` |
+-| A thread where the deciding is already done | [to-spec](https://aihero.dev/skills-to-spec): skip straight past the map |
+-| A cleared wayfinder map | [to-spec](https://aihero.dev/skills-to-spec), then [to-tickets](https://aihero.dev/skills-to-tickets) and [implement](https://aihero.dev/skills-implement) |
+-| An existing session that has already grown too big | say "hand off to `/wayfinder`" ([handoff](https://aihero.dev/skills-handoff) bridges into a map as well as out of one) |
+-
+-Greenfield is not a requirement. Wayfinder is used routinely on legacy and half-built codebases, and it is arguably sharper there, because a lot of the fog is "what is already true here" rather than "what should we do".
+-
+-## Prerequisites
+-
+-The map and its tickets live on the repo's issue tracker, so wayfinder needs the tracker wiring that [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) lays down. That step writes a "Wayfinding operations" section describing how the map, its child tickets, blocking edges, and frontier queries are expressed for GitHub, GitLab, or local markdown. Wayfinder resolves that doc through the pointer in your `CLAUDE.md` / `AGENTS.md` rather than a fixed path; with no tracker configured at all it falls back to local markdown files.
+-
+-The tracker is not decoration. Blocking is what renders the frontier visually in the tracker's own UI, and a tracker without native dependency links (a self-hosted Gitea, say) degrades wayfinder to inferring blockers from the map text, which works but needs closer supervision.
+-
+-## The map, the fog, and the frontier
+-
+-The **map** is a single issue labelled `wayfinder:map`; its tickets are its child issues. It is an **index, not a store**: a decision lives in exactly one place, its ticket, and the map only gists it and links. A session loads the map at low resolution and zooms into individual tickets on demand, which is what lets a map keep growing without every session paying for its whole history.
+-
+-Four things live on it:
+-
+-- **Destination**: what reaching the end of this map looks like. Naming it is the first act of charting, before any ticket exists, because the destination fixes the scope every ticket is measured against.
+-- **Decisions so far**: one line per closed ticket, each linking to where the detail actually lives.
+-- **Not yet specified**: the **fog of war**. Decisions you can tell are coming but cannot yet phrase sharply. The test for fog versus ticket is whether you can state the question precisely *now*, not whether you can answer it. Resolving a ticket clears the fog ahead of it and graduates whatever is now specifiable into fresh tickets.
+-- **Out of scope**: work ruled beyond the destination. Fog only ever gathers *toward* the destination, so out-of-scope work is closed and never graduates.
+-
+-The **frontier** is the open, unblocked, unclaimed tickets (the edge of the known). A session claims a ticket by assigning it to itself before doing any work, so the assignee *is* the claim and concurrent sessions skip it. Tickets are referred to by name throughout, never by a bare `#42`; a wall of issue numbers is illegible in narration.
+-
+-## The four decision-ticket types
+-
+-Every ticket carries a `wayfinder:<type>` label, and is either **[HITL](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop)** (worked with a human who speaks for themselves) or **[AFK](https://www.aihero.dev/ai-coding-dictionary/afk)**, driven by the agent alone. A HITL ticket only resolves through the live exchange; an agent that answers its own [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) questions has broken it.
+-
+-| Type | Mode | Reach for it when | Resolved by |
+-| --- | --- | --- | --- |
+-| `grilling` | HITL | The default. The question can be settled by talking it through. | [grilling](https://aihero.dev/skills-grilling) plus [domain-modeling](https://aihero.dev/skills-domain-modeling), in a fresh session |
+-| `prototype` | HITL | "How should this look" or "how should this behave": a question talking cannot settle. | [prototype](https://aihero.dev/skills-prototype), with the built artifact linked from the ticket as an asset |
+-| `research` | AFK | A fact outside the working directory is blocking a decision. | A [research](https://aihero.dev/skills-research) [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent), fired at charting time and burned down in parallel on a `research/<name>` branch |
+-| `task` | Either | Nothing to decide, but manual work blocks a decision, such as provisioning access, signing up for a service, or moving data so its shape can be seen. | The agent alone where it can, otherwise a precise checklist for the human |
+-
+-`task` is the only type that *does* rather than decides, and it earns its place by unblocking a decision, never by delivering a piece of the destination. This is the type that goes wrong most often in practice: agents interpret it as an implementation step and start writing product code inside the map.
+-
+-Research is the only exception to *one ticket per session*.
+-
+-## Common questions
+-
+-**How is this different from `/grill-with-docs`? Which should I start with?**
+-Session count, not project size. `/grill-with-docs` is single-session planning; wayfinder is multi-session planning. If you can hold the whole thing in one conversation, grilling is the cheaper and better tool, and wayfinder is genuinely slower and denser for that case. The community shorthand that has settled on it: wayfinder only makes sense if the work doesn't fit into a single session. This is by a distance the most-asked wayfinder question, and it keeps being asked because the descriptions do not tell you where your own task sits on that line. You have to judge the session count yourself.
+-
+-**When it asks for the "destination", does it mean the end of this session or the end of everything?**
+-The whole map. That means the destination of the entire map, not just the initial session. The question reads ambiguously because wayfinder is by definition a multi-session tool, so a session-scoped answer never makes sense. Typical destinations are a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) to hand off, a decision to lock before planning starts, a proof of concept, or a change made in place like a data migration.
+-
+-**The map is cleared. Didn't wayfinder already write the spec and make the tickets? Why do I still need `/to-spec` and `/to-tickets`?**
+-No. Wayfinder's tickets are decision tickets, and by the time the map closes they are all closed too. What is left is a map full of linked decisions, which is not a build plan. [to-spec](https://aihero.dev/skills-to-spec) collapses those linked decisions into one spec (`/to-spec #<map_issue>`) and [to-tickets](https://aihero.dev/skills-to-tickets) slices that into tracer-bullet implementation tickets. Looping the map straight into [implement](https://aihero.dev/skills-implement) skips the collapse and throws the linked detail away. Go straight to implementation only when the effort turned out genuinely small. People do run the abbreviated pipeline and report it working; the two extra steps buy you an explicit spec artifact that a reviewer or a colleague can read, which matters more the less solo you are.
+-
+-**My agent started writing production code in the middle of a wayfinder session.**
+-The most-reported failure with this skill, and there is a real hole behind it. Wayfinder's "plan, don't do" default can be overridden in the map's **Notes**, but the Notes are written by the agent, so the constraint and its exemption live in the same file the constrained party owns. One user watched an agent write "this map carries execution" into its own Notes and then read it back in later sessions as its own licence, building on a live server. There is no hard in-skill stop for "I meant the default." Until there is: read the Notes on any map you didn't chart yourself, keep implementation in its own sessions, and treat any `wayfinder:task` that looks like a slice of the build as mis-typed.
+-
+-**I charted 27 tickets, and by the time I got to the thirteenth, the rest no longer made sense.**
+-A real and repeatedly-reported outcome, verbatim from a field report. Wayfinder's default instinct is to plan comprehensively, and a map whose later tickets rest on assumptions the earlier ones invalidate is exactly the waterfall trap the skill is accused of. Two things push back on it. Scope the map to a bounded destination rather than to the whole product. Practitioners consistently report that maps scoped to one defined epic behave better than a sprawling "implement V1", and planning something very big is not the goal in the first place: shipping small increments is. And [prototype](https://www.aihero.dev/ai-coding-dictionary/prototyping) aggressively: the whole reason the route stays current is that uncertainty is flushed out by cheap concrete artifacts before implementation depends on it. Wayfinder is "prototypemaxxing", not "planmaxxing".
+-
+-**Can I work several tickets in parallel?**
+-The frontier is built to show you what is takeable, and blocking edges are there so parallel work is safe on paper. In practice one-at-a-time is the safer default. Users working two grilling tickets at once get asked in one session a question they just answered in the other, because the sessions share no [context](https://www.aihero.dev/ai-coding-dictionary/context). There is also a known gap on prototype tickets: an agent has been reported building three UI variations, choosing one itself, and closing the ticket. The selection is yours to make, and the skill does not currently say so loudly enough. If you do run in parallel, review the dependency graph yourself first.
+-
+-**Do I have to use GitHub Issues?**
+-No. Any issue tracker works. GitHub is the best-supported path because its native sub-issues and blocking relationships are what make the frontier visible without opening the map; GitLab, Linear, Jira and local markdown all get used. Two honest caveats. A tracker with no native blocking means the dependency graph is inferred from text and needs manual correction. And local markdown puts the artifacts in your repo, which is not recommended: storing this material in the repo tends to lead to accidental persistence. Open-source maintainers hit the opposite problem (public trackers filling with agent-generated planning tickets) and tend to choose local markdown anyway.
+-
+-**The grilling is exhausting. Every question is three paragraphs long.**
+-This is the sharpest live complaint about wayfinder and it is not resolved. The decomposition one user gave: the verbosity itself causes decision exhaustion, and the length strips out *why* a question is being asked, so you lose the chain from decision to decision as the map gets longer. The verbosity looks like a property of the current set of [models](https://www.aihero.dev/ai-coding-dictionary/model) rather than of the skill, and no fix has landed. Practitioner mitigations in circulation: run a lower [reasoning effort](https://www.aihero.dev/ai-coding-dictionary/effort), and put a plain-language instruction in your global `CLAUDE.md`. Expect to spend real thought here regardless, since the amount of thinking wayfinder demands from you is not a defect but most of what it is for.
+-
+-**A decision I already closed turned out to be wrong. Do I edit the old ticket or make a new one?**
+-There is no official guidance, and the agent's instinct is unhelpful: it tends to design around the bad decision rather than challenge it, so you have to steer manually. What does work is telling wayfinder plainly what changed; it updates the map, revises the affected tickets, and comments on already-closed ones. Scope changes mid-map are recoverable. A map you *designed* to change is a scoping smell.
+-
+-**Where did `decision-mapping` go?**
+-It is this skill, renamed to `wayfinder` in v1.1 and invoked as `/wayfinder`. "Decision map" was jargon and was also inaccurate, since only one of the four ticket types is really a decision by itself. The reframe gave the skill one coherent vocabulary (destination, fog of war, frontier, the map) instead of an invented term layered on top. The unit kept the "decision" word, though: a **decision ticket** is what a wayfinder ticket is called, precisely to stop people reading it as an implementation ticket.
+-
+-## It's working if
+-
+-- The destination is written down and agreed before a single ticket exists.
+-- Every open ticket reads as a question. Any ticket that reads "build the X" is either mis-typed or belongs downstream of the map.
+-- You can look at your tracker and see which tickets are takeable without opening the map, since that is the frontier rendering itself through native blocking.
+-- A session resolves one ticket, posts the answer as a resolution comment, closes it, and leaves one line on the map's *Decisions so far*. Then it stops.
+-- **Not yet specified** shrinks over time. A patch of fog that graduates into a ticket disappears from that section rather than living in both places.
+-- When the opening breadth-first grill turns up no fog at all, the skill stops and tells you the effort is small enough to skip the map.
+-- The session that finishes the map hands you toward a spec, not a pull request.
+-
+-## Where it fits
+-
+-`wayfinder` is a **situational on-ramp**, not the default front door. The grill-led idea → ship chain is still where most work starts; wayfinder is what you climb onto when the idea is too big to hold in one session, and it merges back onto that chain at [to-spec](https://aihero.dev/skills-to-spec), because a cleared map hands off rather than builds.
+-
+-Underneath, it is mostly other skills wearing wayfinder's scheduling: [grilling](https://aihero.dev/skills-grilling) and [domain-modeling](https://aihero.dev/skills-domain-modeling) resolve the default ticket type, [prototype](https://aihero.dev/skills-prototype) resolves the tickets that talking cannot, and [research](https://aihero.dev/skills-research) runs as a subagent so its reading never lands in your session. [handoff](https://aihero.dev/skills-handoff) is the bridge in and out: into a map from a conversation that outgrew itself, out of one when a side quest appears mid-session. For anything else, [ask-matt](https://aihero.dev/skills-ask-matt) routes over the whole set.
+diff --git a/docs/engineering/wizard.md b/docs/engineering/wizard.md
+index 84e047b..079fdaa 100644
+--- a/docs/engineering/wizard.md
++++ b/docs/engineering/wizard.md
+@@ -95,4 +95,4 @@ It did. It's now model-invoked, so the agent reaches for it unprompted when it h
+ 
+ ## Where it fits
+ 
+-`wizard` is a reach-for-it-anytime standalone, sitting at the line where automation stops and a human has to click. Its nearest neighbour is [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills), because both exist to get a repo into a working state: that one configures this skill set, while `wizard` generates a setup path for everything else. It also pairs with [implement](https://aihero.dev/skills-implement): when a build lands a feature that needs credentials or a manual cutover, a wizard is how the human half gets done. When you're unsure which skill fits the moment, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
++`wizard` guides a person through manual setup or cutover steps. `setup-workflow` configures the development skills for a project.
+diff --git a/docs/productivity/grill-me.md b/docs/productivity/grill-me.md
+deleted file mode 100644
+index d79d486..0000000
+--- a/docs/productivity/grill-me.md
++++ /dev/null
+@@ -1,76 +0,0 @@
+-## What it does
+-
+-`grill-me` takes a **loose idea** and interviews you until you can commit to it. You do not need a worked-out plan to start: producing one is what the [session](https://www.aihero.dev/ai-coding-dictionary/session) is for. It asks in **rounds**: each round is the whole **frontier** (every question whose prerequisites you have already settled), so you are never asked something that hinges on an answer it hasn't heard yet.
+-
+-It is **[stateless](https://www.aihero.dev/ai-coding-dictionary/stateless)**. It writes no files and leaves no workspace behind. The only thing it leaves is a sharper version of the idea, in your own head.
+-
+-## When to reach for it
+-
+-You invoke this by typing `/grill-me`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own. Start it in a **fresh conversation**, not on top of a plan you already had an agent write.
+-
+-Reach for it as soon as you have an idea worth taking seriously (a feature, a product direction, a business call, a piece of writing), and long before you have worked out what it involves. Vagueness is not a reason to wait; it is the thing the session eats. If you can already specify the thing precisely, you don't need to grill it.
+-
+-Which of the three grilling skills you want depends on what is in front of you:
+-
+-- **Anything, anywhere**: `grill-me`. It needs no repo and writes no files, and the subject doesn't have to be code.
+-- **A codebase to align against**: [grill-with-docs](https://aihero.dev/skills-grill-with-docs). The same interview, but [stateful](https://www.aihero.dev/ai-coding-dictionary/stateful): it reads your code and keeps what it learns in `CONTEXT.md` and ADRs.
+-- **Too big for one session**: [wayfinder](https://aihero.dev/skills-wayfinder). It charts the effort as a map and runs grilling sessions inside it.
+-
+-Leave [plan mode](https://www.aihero.dev/ai-coding-dictionary/agent-mode) off. Plan mode primes the agent to rush toward producing a plan, which is the opposite of staying in inquiry.
+-
+-## It's a conversation, not an interview
+-
+-The skill asks the questions, but **you** own the scope. That is the part people miss, and it separates a session that turns an idea into decisions from one that produces confident nonsense.
+-
+-The failure mode is **passivity**: answering "agreed, agreed, agreed" for forty questions and coming out with a plan the agent wrote and you nodded at. It feels productive because it was long. Nothing was actually decided, and the result carries a certainty it hasn't earned.
+-
+-Being active means steering. Push back on a question pitched beneath the fidelity you need. Say when the scope is drifting. Answer "I don't know" and mean it. This skill is built to aid an engineer, not to replace one: what comes out tracks the quality of your answers, not the number of questions asked.
+-
+-The opposite error is real but rarer: staying in the interview so long you never reach code.
+-
+-## Grillable and ungrillable
+-
+-Some questions can be answered by talking. Others can't, and no amount of grilling will get you there.
+-
+-"One long form or three pages?" and "how should this interaction feel?" are **ungrillable**: they need something to react to. When you hit one, stop grilling. Build the throwaway version with [prototype](https://aihero.dev/skills-prototype), look at it, then come back and answer in one line.
+-
+-Talking your way through an ungrillable question is where sessions balloon. The agent keeps rephrasing, you keep guessing, and the scope grows to fill the uncertainty.
+-
+-## It's working if
+-
+-- You disagree with something. A session with no pushback from you is a session you didn't need.
+-- Questions arrive in a few rounds rather than one long drip, and later rounds clearly build on what you said earlier.
+-- You end up somewhere you didn't expect, because a question surfaced a decision you had been making implicitly.
+-- At the end you could defend each choice to someone who wasn't there.
+-
+-## Common questions
+-
+-**How many questions should I expect, and how do I know when it ends?**
+-Count rounds, not questions. Forty-six questions across four rounds is an ordinary session. It ends when the frontier is empty: every branch visited, nothing left silently assumed.
+-
+-**It asked me two hundred questions. What went wrong?**
+-Usually the scope was too large. Ask the agent to break the work into smaller pieces first, then grill each one. Very long sessions also drift into the **[dumb zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**, where the [context window](https://www.aihero.dev/ai-coding-dictionary/context-window) is full enough that the questions get worse.
+-
+-**Can I go back to one question at a time?**
+-Yes. Add this to your global `CLAUDE.md`:
+-
+-```
+-When grilling, ask one question at a time.
+-```
+-
+-**What if I genuinely don't know the answer?**
+-Say so. "I don't know" is a real answer, and a question you can't answer is usually a sign to prototype rather than to guess.
+-
+-**Do I start a fresh session before writing the spec?**
+-No. The value of the session is the [context](https://www.aihero.dev/ai-coding-dictionary/context) you just built. Hand the same conversation straight to [to-spec](https://aihero.dev/skills-to-spec).
+-
+-**Does the model matter?**
+-More than for most skills. Grilling leans on the [model](https://www.aihero.dev/ai-coding-dictionary/model)'s own sense of how systems break, so give it your best one. Implementation mostly follows context and tolerates a cheaper model.
+-
+-## Where it fits
+-
+-`grill-me` is a **standalone you can run anywhere, on anything**. Being stateless is what makes it portable: no repo, no workspace, no setup, and no assumption that the idea is even about software. People point it at business decisions, at writing, at what to do next: anything that won't sit still in their head.
+-
+-That portability is the whole difference from [grill-with-docs](https://aihero.dev/skills-grill-with-docs), which runs the same interview but reads a codebase to align against and records what it learns as `CONTEXT.md` and ADRs. Both sit on the [grilling](https://aihero.dev/skills-grilling) primitive; `grill-me` is the user-invoked front door that carries nothing with it.
+-
+-If what you grilled does turn out to be software, you can hand the same conversation to [to-spec](https://aihero.dev/skills-to-spec) and carry on into the build flow (an option, not the point of the skill). When you're unsure which flow fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+diff --git a/docs/productivity/grilling.md b/docs/productivity/grilling.md
+deleted file mode 100644
+index 512d76a..0000000
+--- a/docs/productivity/grilling.md
++++ /dev/null
+@@ -1,87 +0,0 @@
+-## What it does
+-
+-`grilling` is the interview loop that stress-tests a plan, a decision, or an idea before anyone acts on it. It maps the subject as a **design tree**: every decision branches into the decisions that hang off it, and interviews you branch by branch until nothing is left silently assumed.
+-
+-It does not ask one question at a time, and it does not ask everything at once. Each **round** asks the whole **frontier**: every decision whose prerequisites are already settled, and nothing else. Two questions never share a round if one depends on the other; a question that hinges on an answer still open belongs to a later round. Your answers settle decisions, the frontier moves outward, and the next round asks what that unblocked. Thirteen questions typically land in about three rounds rather than thirteen.
+-
+-## When to reach for it
+-
+-Type `/grilling`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it on its own when a task fits. It is the only [skill](https://www.aihero.dev/ai-coding-dictionary/skill) in the grilling family that is model-invoked, which is why you rarely type it: usually a skill you *did* type is running it for you.
+-
+-Typing `/grilling` directly gets you the plain interview and nothing else. Where you want something more than that:
+-
+-| What you have | Reach for |
+-| --- | --- |
+-| You aren't working in a working directory | [grill-me](https://aihero.dev/skills-grill-me): the same [session](https://www.aihero.dev/ai-coding-dictionary/session), under a name the agent will never fire by itself |
+-| You are in a working directory | [grill-with-docs](https://aihero.dev/skills-grill-with-docs): the same session, and it writes `CONTEXT.md` and ADRs as it goes |
+-| An effort too big to hold in one session | [wayfinder](https://aihero.dev/skills-wayfinder): it charts a map and runs grilling inside the decision tickets |
+-| A question that talking cannot settle: how something should look or feel | [prototype](https://aihero.dev/skills-prototype): build the throwaway version, then come back |
+-| A skill of your own that needs an interview | Invoke `/grilling` from it, rather than writing another interview |
+-
+-## The round, the frontier, and who decides
+-
+-Three ideas carry the whole skill.
+-
+-The **design tree** is the model of the subject: decisions with decisions hanging off them. The **frontier** is the set of decisions whose prerequisites are all settled: the only questions that can honestly be asked yet. A **round** is one frontier, asked in full and answered in full.
+-
+-Inside a round every question arrives in a fixed shape: numbered and titled behind a `❓`, then the body, then the agent's recommended answer alone on a `➡️` line. That is what makes a round answerable by number ("1 yes, 2 the second option, 3 no, here's why") instead of by quoting questions back. The format has one known rough edge: the recommendation sometimes argues *against* the question as it was worded, so agreeing with the recommendation means answering "no" to the question. When that happens, answer the recommendation and say so.
+-
+-The other half of the design is the split between facts and decisions. Facts are the skill's own job: when a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, it dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to go and find out rather than asking you. It does not block on that; only the questions downstream of a running exploration wait. Decisions are yours, and it must wait for them. An agent running `grilling` that answers its own decisions has broken the skill, not interpreted it liberally. The session ends when the frontier is empty, and it will not act on what you agreed until you confirm you have reached a shared understanding.
+-
+-The honest limit: the frontier is the agent's judgement, not a computed graph. It can put two questions in one round and only afterwards discover that one answer should have changed the other. There is no guard against that beyond telling it, which reopens the affected branch in the next round.
+-
+-## What lives here and what lives in the wrappers
+-
+-This page covers the mechanism. The things people most often want are documented one level up.
+-
+-| Question | Where it is answered |
+-| --- | --- |
+-| The tree, the frontier, rounds, the question format, facts vs decisions | Here |
+-| How long a session should run, what to do with a question you can't answer by talking, how to avoid nodding along | [grill-me](https://aihero.dev/skills-grill-me) |
+-| What gets written to `CONTEXT.md`, what becomes an ADR | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
+-
+-## Common questions
+-
+-**Can I go back to one question at a time?**
+-Yes, and a large part of the audience does. Add this to your global `CLAUDE.md`:
+-
+-```
+-When grilling, ask one question at a time.
+-```
+-
+-The round-based default is genuinely contested. Practitioners who read slowly, who work in a second language, or who use the sequential format as focus scaffolding all report the one-at-a-time rhythm is better for them, and the opt-out is supported rather than tolerated.
+-
+-**Where did `/batch-grill-me` go?**
+-Into this skill. Round-based questioning shipped briefly as a separate skill, then moved into `grilling` itself, so everything built on the primitive (`grill-me`, `grill-with-docs`, `triage`, `wayfinder`) got it at once. There is no `batch-grill-me` to install, and no separate sequential skill either; the `CLAUDE.md` line above is the way back to one-at-a-time.
+-
+-**Asking a whole round at once must lose the questions my earlier answers would have raised. Doesn't it?**
+-This is the most common objection to the round design, and the frontier is the answer to it: a round only ever contains questions that do not depend on each other, so no answer in a round can invalidate another question in that round. Answers still reshape everything downstream: the next round is recomputed, not pre-written. What you lose is smaller than "all questions at once" implies, and larger than nothing: see the frontier's limit above.
+-
+-**It ran out of questions and started building.**
+-A confirmation gate exists precisely for this: the skill is not finished when the frontier empties, it is finished when you say the understanding is shared. Weaker and faster [models](https://www.aihero.dev/ai-coding-dictionary/model) still break it; this is reported most often on lower-effort or non-frontier models, which collapse "interview until shared understanding" into a couple of questions and an outline. If yours does it, the reliable fix is a line in your own `AGENTS.md` or `CLAUDE.md` telling the agent not to implement without permission.
+-
+-**It answered its own questions instead of asking me.**
+-That is a bug in the run, not the intended behaviour, and it was the reason facts and decisions were separated in the skill's text. It shows up most when another skill runs `grilling` inside a resolve-this-ticket frame, where the surrounding task reads as licence to keep moving. The same constraint is why there is no async mode: people have asked for a variant that reads a GitHub issue and posts one consolidated decision memo, and that is a different skill, because a grilling session that nobody answers has produced the agent's opinion rather than yours.
+-
+-**Can I cap the number of questions?**
+-No, and a cap is deliberately out of scope. Some plans need three questions and some need fifty; a fixed ceiling either truncates the hard case or feels arbitrary on the easy one. Steering in plain language is the intended control: tell it to wrap up, or stop and accept the plan where it stands. If a session is running very long, the cause is usually that the scope was too big; break the work up and grill the pieces.
+-
+-**I installed `grill-me` on its own and nothing happens.**
+-`grill-me` is a one-line skill whose whole body is "run a `/grilling` session", so it needs this skill installed too. The same is true of `grill-with-docs`, which additionally needs [domain-modeling](https://aihero.dev/skills-domain-modeling). Installing the whole set avoids the problem; installing selectively means installing the primitives as well.
+-
+-**`grill-with-docs` ran, but it never loaded `grilling`.**
+-A real and unfixed rough edge, reported across [harnesses](https://www.aihero.dev/ai-coding-dictionary/harness) and models: a skill that names another skill does not reliably cause that skill to load, and `grill-with-docs` names two. The tell is a session that asks everything at once with no recommendations attached: that is the model improvising an interview rather than running this one. Asking the agent directly whether it loaded `grilling` and `domain-modeling` usually recovers it.
+-
+-## It's working if
+-
+-- A round arrives as a numbered list, each question with its recommendation on a separate `➡️` line, and you can answer the whole round by number.
+-- Nothing in a round needs another question in the same round answered first.
+-- Later rounds ask things the first round could not have asked.
+-- It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
+-- Research running in the background does not stall the round; only the questions that depend on it wait.
+-- It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
+-- Question count stays high while round count stays low.
+-
+-## Where it fits
+-
+-`grilling` is a **primitive**, not a step you schedule: the single source of truth for the interview technique, kept in one place so every skill that needs an interview reaches for it instead of inventing one. [grill-me](https://aihero.dev/skills-grill-me) and [grill-with-docs](https://aihero.dev/skills-grill-with-docs) are its two user-invoked front doors, and `grill-with-docs` is where the main build chain begins, ahead of [to-spec](https://aihero.dev/skills-to-spec). [wayfinder](https://aihero.dev/skills-wayfinder) runs it to resolve decision tickets, [triage](https://aihero.dev/skills-triage) to grill a vague report into a workable one, and [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) to walk the tree once you have picked a candidate to deepen. When you are unsure which entry point fits, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+diff --git a/docs/productivity/teach.md b/docs/productivity/teach.md
+index 012113b..dca0592 100644
+--- a/docs/productivity/teach.md
++++ b/docs/productivity/teach.md
+@@ -15,7 +15,7 @@ Reach for it when the learning is the project: a language, a framework, a codeba
+ | To learn a topic over weeks, with sessions that accumulate | `teach` |
+ | One idea explained inside the session you are already in | Just ask, in that session |
+ | The agent's last message re-pitched because it didn't land | [wait-what](https://aihero.dev/skills-wait-what) |
+-| To sharpen thinking you already have, rather than acquire new material | [grill-me](https://aihero.dev/skills-grill-me) |
++| To sharpen thinking you already have, rather than acquire new material | `grill-with-docs` |
+ | A background agent to read [primary sources](https://www.aihero.dev/ai-coding-dictionary/primary-source) and leave you a cited document | [research](https://aihero.dev/skills-research) |
+ | To learn something that came up mid-grilling, without derailing the [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) | [handoff](https://aihero.dev/skills-handoff) out to a teaching workspace, then `teach` there |
+ 
+diff --git a/docs/productivity/to-questionnaire.md b/docs/productivity/to-questionnaire.md
+index 52f0e43..e03c599 100644
+--- a/docs/productivity/to-questionnaire.md
++++ b/docs/productivity/to-questionnaire.md
+@@ -12,7 +12,7 @@ Reach for it when a decision is blocked on knowledge that lives in one other per
+ 
+ | The answers are in… | Reach for |
+ | --- | --- |
+-| Your own head, unsharpened | [grill-me](https://aihero.dev/skills-grill-me) |
++| A decision you need to think through yourself | `grill-with-docs` |
+ | The codebase | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
+ | Someone else's head | `to-questionnaire` |
+ | Nobody's head yet, the question needs something to react to | [prototype](https://aihero.dev/skills-prototype) |
+@@ -57,8 +57,8 @@ The document tells them to say so. "I don't know" and partial answers are asked
+ **Does it send it anywhere (Slack, an issue tracker, email)?**
+ No. It writes a Markdown file in the current directory and tells you the path. Delivery is yours: paste it into a [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), drop it in a Slack thread, attach it to an email, or open it on a shared screen and work through it live. People have wired up all four by hand.
+ 
+-**Isn't this just `/grill-me` in batch mode?**
+-No, and the distinction is worth holding. `grill-me` already asks in **rounds**: the whole frontier at once, then recomputed from your answers, so the "give me all the questions at once" need is met there. `to-questionnaire` is about a different axis: not how the questions are delivered, but whose head the answers are in. Answering them yourself faster is `grill-me`; getting them out of someone else is this.
++**When should I discuss the decision instead?**
++Use `grill-with-docs` when the decision is yours. Use `to-questionnaire` when you need answers from someone else.
+ 
+ **Couldn't I just ask the agent for this without a skill?**
+ Yes, and plenty of people did before it existed: `OPEN_QUESTIONS.md` files, spreadsheets sent to clients, a "needs more info" ticket per unanswered question. The skill buys you two things: the interview never drifts onto the subject, and the document comes out in a shape a non-technical recipient can actually fill in. If you already have a house format that works, the honest answer is that you don't need this.
+@@ -75,4 +75,4 @@ Yes, and plenty of people did before it existed: `OPEN_QUESTIONS.md` files, spre
+ 
+ `to-questionnaire` is a reach-for-it-anytime standalone. It sits at the boundary of your own knowledge, where the next move is another person rather than another skill, most often mid-flow, when planning has stalled on something that isn't yours to decide.
+ 
+-Its neighbour is [grill-me](https://aihero.dev/skills-grill-me), and the two split on where the answers live: grilling mines you, a questionnaire mines someone else. What comes back is raw material: feed it into another grilling round, or into [grill-with-docs](https://aihero.dev/skills-grill-with-docs) or [to-spec](https://aihero.dev/skills-to-spec) if the work is heading for a build. When you're unsure which skill fits the moment, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
++Bring replies into `grill-with-docs` if a decision is still open. If the decisions are settled and need a record, use `to-spec`.
+diff --git a/skills/engineering/README.md b/skills/engineering/README.md
+index 676977e..f4951c1 100644
+--- a/skills/engineering/README.md
++++ b/skills/engineering/README.md
+@@ -7,19 +7,18 @@ Skills I use daily for code work.
+ Reachable only when you type them (Claude Code: `disable-model-invocation: true`; Codex: `policy.allow_implicit_invocation: false` in `agents/openai.yaml`).
+ 
+ - **[ask-matt](./ask-matt/SKILL.md)**: Ask which skill or flow fits your situation. A router over the user-invoked skills in this repo.
+-- **[grill-with-docs](./grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `CONTEXT.md` and ADRs inline.
+ - **[triage](./triage/SKILL.md)**: Move issues through a state machine of triage roles.
+ - **[improve-codebase-architecture](./improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
+-- **[setup-matt-pocock-skills](./setup-matt-pocock-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout). Run once per repo.
+-- **[to-spec](./to-spec/SKILL.md)**: Turn the current conversation into a spec and publish it to the issue tracker.
++- **[setup-workflow](./setup-workflow/SKILL.md)**: Configure project rules and only the task tracking, triage and domain docs it needs.
++- **[to-spec](./to-spec/SKILL.md)**: Turn settled discussion into a local spec, with optional publishing to a configured tracker.
+ - **[to-tickets](./to-tickets/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet tickets, each declaring its blocking edges, whether as text in a local file or as native blocking links on a real tracker.
+ - **[implement](./implement/SKILL.md)**: Build the work described by a spec or set of tickets, driving `/tdd` at pre-agreed seams and closing out with `/code-review` before committing.
+-- **[wayfinder](./wayfinder/SKILL.md)**: Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on the issue tracker, resolved one at a time until the way to the destination is clear.
+ 
+ ## Model-invoked
+ 
+ Model- or user-reachable (rich trigger phrasing so the model can reach for them).
+ 
++- **[grill-with-docs](./grill-with-docs/SKILL.md)**: Clarify decisions in rounds, continue across sessions when needed, and record project terms and ADRs when applicable.
+ - **[prototype](./prototype/SKILL.md)**: Build a throwaway prototype to answer a design question: a single shareable HTML file for state/logic, or several toggleable UI variations.
+ 
+ - **[diagnosing-bugs](./diagnosing-bugs/SKILL.md)**: Disciplined diagnosis loop for hard bugs and performance regressions: build a feedback loop that goes red on this bug → minimise → hypothesise → instrument → fix → regression-test.
+diff --git a/skills/engineering/ask-matt/SKILL.md b/skills/engineering/ask-matt/SKILL.md
+index ae8eb9b..3d44b94 100644
+--- a/skills/engineering/ask-matt/SKILL.md
++++ b/skills/engineering/ask-matt/SKILL.md
+@@ -14,20 +14,21 @@ A **flow** is a path through the skills. Most paths run along one **main flow**,
+ 
+ The route most work travels. You have an idea and want it built.
+ 
+-1. **`/grill-with-docs`** sharpens the idea by interview. Start here whenever you are **working in a working directory**: it's stateful, retaining what it learns in `CONTEXT.md` and ADRs. (No working directory? Use `/grill-me` instead, covered under Standalone. Both run the same `/grilling` primitive; `grill-with-docs` is the one that leaves a paper trail, which makes it the better of the two whenever a repo is there to leave it in.)
++1. **`/grill-with-docs`** sharpens an idea by interview, with or without a project. Use the same entry point when decisions span sessions: it keeps a short continuation note only when needed. When the related project can be written to, it uses `domain-modeling` to record settled terms and qualifying ADRs. For a discussion without project files, keep it conversational.
+ 2. **Branch: can you settle every question in conversation?** If a question needs a runnable answer (state, business logic, a UI you have to see), detour through a prototype, bridged by **`/handoff`** in both directions (a prototype lives in its own directory, which is exactly what `/handoff` is for; see Phase boundaries):
+    - **`/handoff`** out, then open a fresh session against that file,
+    - **`/prototype`** to answer the question with throwaway code,
+    - **`/handoff`** back what you learned, and reference it from the original idea thread.
+-3. **Branch: is this a multi-session build?**
+-   - **Yes** → **`/to-spec`** (turn the thread into a spec), then **`/to-tickets`** to split it into tracer-bullet tickets, each declaring its **blocking edges**. On a local tracker that's one file per ticket under `.scratch/<feature>/issues/`, worked blockers-first by hand; on a real tracker the edges become native blocking links, so any ticket whose blockers are done can be grabbed: kick off **`/implement`** per ticket, **`/clear`ing context between each one**. Each ticket is self-contained, so the last one's context is disposable.
+-   - **No** → **`/implement`** right here, in the same context window.
++3. Decide separately whether to write a spec and whether to split delivery:
++   - **Write a spec** with **`/to-spec`** for work other people will use or work whose requirements need a written agreement. A spec can stay local and the work can stay in this session.
++   - **Split delivery** with **`/to-tickets`** when the work needs separately verifiable slices. Follow their dependencies with **`/implement`** per ticket. Consider background agents only for sufficiently large work with clear, independent tasks.
++   - **Implement directly** with **`/implement`** for a small change with a clear goal and no need for a spec.
+ 
+    Either way, **`/implement`** builds each issue by driving **`/tdd`** internally (one red-green slice at a time), then closes out by running **`/code-review`**, a two-axis review (Standards + Spec) of the diff, before committing. Reach for **`/tdd`** on its own when you just want to build a concrete behaviour test-first without a full spec, and **`/code-review`** on its own whenever you want to review a branch or PR against a fixed point.
+ 
+ ### Context hygiene
+ 
+-Keep steps 1–3 in **one unbroken context window** (don't compact or clear until after `/to-tickets`) so the grilling, spec, and tickets all build on the same thinking. Each `/implement` then starts fresh, working from the ticket.
++Keep steps 1–3 in the same conversation when possible, so the spec and tickets build on the decisions. If the discussion itself spans sessions, continue with `/grill-with-docs` and its short continuation note. Each `/implement` starts fresh from its ticket when the work is split.
+ 
+ The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**: the window (~150k tokens on state-of-the-art models) within which the model still reasons sharply. If a session approaches it before `/to-tickets`, don't push on degraded; `/compact` at the nearest phase boundary and carry on (see Phase boundaries).
+ 
+@@ -41,10 +42,6 @@ A starting situation that generates work, then merges onto the main flow.
+ 
+ - **Something's broken** → **`/diagnosing-bugs`**. For the hard ones: the bug that resists a first glance, the intermittent flake, the regression that crept in between two known-good states. It refuses to theorise until it has a **tight feedback loop** (one command that already goes red on *this* bug), then fixes with a regression test. Its post-mortem hands off to **`/improve-codebase-architecture`** when the real finding is that there's no good seam to lock the bug down.
+ 
+-- **A huge, foggy effort: a greenfield project or a huge feature build, too big for one session** → **`/wayfinder`**, the most cognitively demanding flow here. When the way from here to the destination isn't visible yet, it charts a **shared map** of **decision tickets** on the issue tracker and resolves them one at a time, producing **decisions, not deliverables**, until the fog is pushed back and the way is clear. Where **`/grill-with-docs`** sharpens an idea you can hold in one session, wayfinder is for the idea you can't, and it's slower and denser, so save it for exactly that, never a well-scoped feature.
+-
+-  When the map clears, **it hands off, it doesn't build**: merge onto the main flow at **`/to-spec`**, which collapses the map's linked decisions into a buildable plan, then `/to-tickets` and `/implement` as usual. Looping the map straight into `/implement` skips that collapse and throws the linked detail away, so go straight to `/implement` only when the effort turned out genuinely small.
+-
+ ## Codebase health
+ 
+ Not feature work, just upkeep.
+@@ -74,12 +71,10 @@ Read [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) for the ordered tree: the five q
+ 
+ Off the main flow entirely.
+ 
+-- **`/grill-me`**: the same relentless interview as `/grill-with-docs`, but **stateless**: it saves nothing locally and builds no `CONTEXT.md`. Reach for it when you are **not working in a working directory** (sharpening a plan, a design, a piece of writing, anything with no repo under it). If you are in a working directory, use `/grill-with-docs` instead: it runs the same interview and leaves a paper trail, so it is strictly the better one.
+-- **`/grilling`** is the interview primitive itself: rounds, the frontier, facts are the agent's job and decisions are yours. `/grill-me` and `/grill-with-docs` are the two named ways in, and `/triage`, `/wayfinder` and `/improve-codebase-architecture` all run it internally. Reach for it directly only when you want the interview with no wrapper around it.
+ - **`/resolving-merge-conflicts`** works an in-progress merge or rebase conflict hunk by hunk, resolving by **intent** traced to each side's primary source rather than by picking lines, then finishes the operation. It never runs `--abort`. Standalone and off every flow: reach for it when you are already mid-conflict.
+ - **`/prototype`** is a small, throwaway program that answers one design question: does this state model feel right, or what should this UI look like. Throwaway is a constraint on how the code is written, not a promise to destroy it: the answer folds into the real code, and the prototype itself is kept as a **primary source** on a `prototype/<name>` branch out of main, pointed at from the implementation issue. It's the detour in step 2 of the main flow, but reach for it any time a design question is hard to settle on paper.
+ - **`/research`**: delegate reading legwork to a **background agent**: it investigates a question against **primary sources**, then leaves a cited Markdown file in the repo. Keep working while it reads. The file it produces is something to take *into* the main flow at `/grill-with-docs`, since research feeds the thinking rather than replacing it.
+-- **`/to-questionnaire`** comes in when the thing blocking you isn't in your head or the codebase but in **someone else's**, and it writes them a questionnaire to fill in. It's the inverse of `/grill-me`: instead of interviewing you about the subject, it interviews you about the **send** (who it's going to, what you need back) and aims the questions at the gap. What comes back is material for `/grill-with-docs` or `/to-spec`.
++- **`/to-questionnaire`** drafts questions for the person who has the missing information. Bring their answers back to `/grill-with-docs` to discuss, or to `/to-spec` if the decisions are already settled.
+ - **`/wizard`** is for the steps only a **human** can take: provisioning infrastructure, setting up credentials or CI secrets, clicking through an unfamiliar third-party dashboard, running a one-off migration or cutover. It generates an interactive bash script that opens each URL, captures each value, and writes it into `.env` and GitHub secrets, so the procedure stops being something you re-explain to an agent every time. Model-invoked, so the agent reaches for it the moment it hits a wall only you can pass. If the agent could just do it itself, it should; this is for where a human is genuinely in the loop.
+ - **`/wait-what`** is the corrective for a message that didn't land. Use it mid-conversation, inside any other skill, and the agent re-pitches what it just said with the context you were missing, in plain English, using the `CONTEXT.md` vocabulary. It works after the fact; `/grill-with-docs` is the upfront cure, because a shared language agreed early is what stops the jargon arriving at all.
+ - **`/teach`**: learn a concept over multiple sessions, using the current directory as a stateful workspace.
+@@ -87,4 +82,4 @@ Off the main flow entirely.
+ 
+ ## Precondition
+ 
+-**`/setup-matt-pocock-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. Custom issue trackers also work.
++**`/setup-workflow`**: configure the current project's rules and, when needed, its task tracker, triage vocabulary, and domain docs layout. A small task in the current session does not require setup or a task platform.
+diff --git a/skills/engineering/code-review/SKILL.md b/skills/engineering/code-review/SKILL.md
+index e28d7ac..f4696ac 100644
+--- a/skills/engineering/code-review/SKILL.md
++++ b/skills/engineering/code-review/SKILL.md
+@@ -10,7 +10,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
+ 
+ Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
+ 
+-The issue tracker should have been provided to you. If `docs/agents/issue-tracker.md` is missing, tell the user to run `/setup-matt-pocock-skills`.
++Only resolving an issue reference requires a configured tracker. If it is missing, use a local spec or ask for the spec path; when the user needs the remote issue, tell them to run `/setup-workflow`.
+ 
+ ## Process
+ 
+@@ -26,7 +26,7 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
+ 
+ Look for the originating spec, in this order:
+ 
+-1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in `docs/agents/issue-tracker.md`.
++1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), when the tracker is configured in `docs/agents/issue-tracker.md`.
+ 2. A path the user passed as an argument.
+ 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
+ 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+diff --git a/skills/engineering/grill-with-docs/SKILL.md b/skills/engineering/grill-with-docs/SKILL.md
+index 62b9efb..a66421a 100644
+--- a/skills/engineering/grill-with-docs/SKILL.md
++++ b/skills/engineering/grill-with-docs/SKILL.md
+@@ -1,7 +1,12 @@
+ ---
+ name: grill-with-docs
+-description: A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go.
+-disable-model-invocation: true
++description: 就计划、设计或想法分轮提问，澄清关键决定。用于用户要求质询，或其他 Skill 需要和用户一起推敲设计时。有相关项目且允许写入时，随讨论记录术语和架构决定。
+ ---
+ 
+-Call the Skill tool twice, for "grilling" and "domain-modeling".
++# 讨论设计
++
++1. 先确认要解决的问题。按决定之间的依赖关系安排讨论。只问前提已定的问题。能从代码、文档或工具查到的事实，先查证，不交给用户猜。
++2. 每轮最多问两项；用户要求逐题时只问一项。为每个问题编号，给出推荐选项和理由。等用户回答后，再判断哪些问题可以问。
++3. 有与讨论相关、允许写入的项目时，调用 Skill 工具加载 `domain-modeling`，按它的规则记录术语和架构决定。没有相关项目，或用户要求只讨论时，把讨论结果留在对话中。调用方限定了写入范围时，遵守该范围。
++4. 发现讨论要跨会话才能完成，或用户带着续谈记录回来时，读取 [续谈参考](continuing-a-discussion.md)。能在本会话问清的问题留在对话里，不另开工单或为拆题另建笔记。
++5. 在关键问题都答完后，或用户要求结束时，列出已定和未定的内容，请用户确认。得到确认前只讨论，不据此实现。
+diff --git a/skills/engineering/grill-with-docs/agents/openai.yaml b/skills/engineering/grill-with-docs/agents/openai.yaml
+index 5dbe278..30b8e0f 100644
+--- a/skills/engineering/grill-with-docs/agents/openai.yaml
++++ b/skills/engineering/grill-with-docs/agents/openai.yaml
+@@ -1,5 +1,3 @@
+ interface:
+   display_name: "Grill with Docs"
+-  short_description: "Grill a design and write its docs"
+-policy:
+-  allow_implicit_invocation: false
++  short_description: "Clarify a design and keep decisions across sessions when needed"
+diff --git a/skills/engineering/grill-with-docs/continuing-a-discussion.md b/skills/engineering/grill-with-docs/continuing-a-discussion.md
+new file mode 100644
+index 0000000..cac35ab
+--- /dev/null
++++ b/skills/engineering/grill-with-docs/continuing-a-discussion.md
+@@ -0,0 +1,6 @@
++# 延续跨会话讨论
++
++1. 先弄清这场讨论要做什么决定。只拆现在已经能讲清楚的问题。后面的提问如果取决于前面的答案，就等答案出来后再拆。
++2. 会话暂停时，留一份简短的续谈记录：**已定**（优先引用已有记录）、**待定**（只列还影响决定的问题；有前提就写清楚）、**下次先问**（选一个前提已满足的问题；还缺证据时，写先查什么）。
++3. 有相关项目且本次允许写入时，复用现有讨论记录。没有可用记录时，按项目约定保存一份 Markdown 笔记。有写入范围限制时，只使用允许的位置。其他情况下把续谈记录留在回复里。讨论只用这份记录接续，不为待定问题开工单。
++4. 用户带着续谈记录再次调用 `grill-with-docs` 时，接着问，不重新访谈。若前提有变化，先指出受影响的决定。当关键问题已解决，回到主流程确认结果，不在讨论里开始实现或拆实现工单。
+diff --git a/skills/engineering/improve-codebase-architecture/SKILL.md b/skills/engineering/improve-codebase-architecture/SKILL.md
+index a578dd0..516487a 100644
+--- a/skills/engineering/improve-codebase-architecture/SKILL.md
++++ b/skills/engineering/improve-codebase-architecture/SKILL.md
+@@ -61,9 +61,7 @@ Do NOT propose interfaces yet. After the file is written, ask the user: "Which o
+ 
+ ### 3. Grilling loop
+ 
+-Once the user picks a candidate, call the Skill tool with "grilling" to walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
+-
+-Side effects happen inline as decisions crystallize; call the Skill tool with "domain-modeling" to keep the domain model current as you go:
++Once the user picks a candidate, call the Skill tool with "grill-with-docs" to walk its decision tree: constraints, dependencies, what sits behind the seam, and what tests survive. Apply its project documentation rules as decisions land:
+ 
+ - **Naming a deepened module after a concept not in `CONTEXT.md`?** Add the term to `CONTEXT.md`. Create the file lazily if it doesn't exist.
+ - **Sharpening a fuzzy term during the conversation?** Update `CONTEXT.md` right there.
+diff --git a/skills/engineering/setup-matt-pocock-skills/SKILL.md b/skills/engineering/setup-matt-pocock-skills/SKILL.md
+deleted file mode 100644
+index 7f6f576..0000000
+--- a/skills/engineering/setup-matt-pocock-skills/SKILL.md
++++ /dev/null
+@@ -1,116 +0,0 @@
+----
+-name: setup-matt-pocock-skills
+-description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills."
+-disable-model-invocation: true
+----
+-
+-# Setup Matt Pocock's Skills
+-
+-Scaffold the per-repo configuration that the engineering skills assume:
+-
+-- **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
+-- **Triage labels**: the strings used for the five canonical triage roles
+-- **Domain docs**: where `CONTEXT.md` and ADRs live, and the consumer rules for reading them
+-
+-This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
+-
+-## Process
+-
+-### 1. Explore
+-
+-Look at the current repo to understand its starting state. Read whatever exists; don't assume:
+-
+-- `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
+-- `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
+-- `CONTEXT.md` and `CONTEXT-MAP.md` at the repo root
+-- `docs/adr/` and any `src/*/docs/adr/` directories
+-- `docs/agents/`: does this skill's prior output already exist?
+-- `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
+-- Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
+-- Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
+-
+-### 2. Present findings and ask
+-
+-Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
+-
+-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's no monorepo).
+-
+-**Section A: Issue tracker.**
+-
+-> Explainer: The "issue tracker" is where issues live for this repo. Skills like `to-tickets`, `triage`, and `to-spec` read from and write to it. They need to know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow you describe. Pick the place you actually track work for this repo.
+-
+-Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
+-
+-- **GitHub**: issues live in the repo's GitHub Issues (uses the `gh` CLI)
+-- **GitLab**: issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
+-- **Local markdown**: issues live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
+-- **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
+-
+-Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
+-
+-**Section B: Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
+-
+-If it is installed, ask exactly one question:
+-
+-> Do you want to keep the default triage labels? (recommended: **yes**)
+-
+-The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `triage` applies existing labels instead of creating duplicates.
+-
+-**Section C: Domain docs.** Default to **single-context** (one `CONTEXT.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
+-
+-Offer **multi-context** (a root `CONTEXT-MAP.md` pointing to per-context `CONTEXT.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
+-
+-### 3. Confirm and edit
+-
+-Show the user a draft of:
+-
+-- The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
+-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
+-
+-Let them edit before writing.
+-
+-### 4. Write
+-
+-**Pick the file to edit:**
+-
+-- If `CLAUDE.md` exists, edit it.
+-- Else if `AGENTS.md` exists, edit it.
+-- If neither exists, ask the user which one to create; don't pick for them.
+-
+-Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa); always edit the one that's already there.
+-
+-If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
+-
+-The block:
+-
+-```markdown
+-## Agent skills
+-
+-### Issue tracker
+-
+-[one-line summary of where issues are tracked]. See `docs/agents/issue-tracker.md`.
+-
+-### Triage labels
+-
+-[one-line summary of the label vocabulary]. See `docs/agents/triage-labels.md`.
+-
+-### Domain docs
+-
+-[one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
+-```
+-
+-Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
+-
+-Then write the docs files using the seed templates in this skill folder as a starting point:
+-
+-- [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
+-- [issue-tracker-gitlab.md](./issue-tracker-gitlab.md): GitLab issue tracker
+-- [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
+-- [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
+-- [domain.md](./domain.md): domain doc consumer rules + layout
+-
+-For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
+-
+-### 5. Done
+-
+-Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+diff --git a/skills/engineering/setup-matt-pocock-skills/agents/openai.yaml b/skills/engineering/setup-matt-pocock-skills/agents/openai.yaml
+deleted file mode 100644
+index 65a0da8..0000000
+--- a/skills/engineering/setup-matt-pocock-skills/agents/openai.yaml
++++ /dev/null
+@@ -1,5 +0,0 @@
+-interface:
+-  display_name: "Setup Matt Pocock Skills"
+-  short_description: "Configure a repo for the skills"
+-policy:
+-  allow_implicit_invocation: false
+diff --git a/skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md b/skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md
+deleted file mode 100644
+index 0209a19..0000000
+--- a/skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md
++++ /dev/null
+@@ -1,30 +0,0 @@
+-# Issue tracker: Local Markdown
+-
+-Issues and specs for this repo live as markdown files in `.scratch/`.
+-
+-## Conventions
+-
+-- One feature per directory: `.scratch/<feature-slug>/`
+-- The spec is `.scratch/<feature-slug>/spec.md`
+-- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
+-- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
+-- Comments and conversation history append to the bottom of the file under a `## Comments` heading
+-
+-## When a skill says "publish to the issue tracker"
+-
+-Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
+-
+-## When a skill says "fetch the relevant ticket"
+-
+-Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+-
+-## Wayfinding operations
+-
+-Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
+-
+-- **Map**: `.scratch/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
+-- **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
+-- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
+-- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
+-- **Claim**: set `Status: claimed` and save before any work.
+-- **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
+diff --git a/skills/engineering/setup-workflow/SKILL.md b/skills/engineering/setup-workflow/SKILL.md
+new file mode 100644
+index 0000000..f9f300f
+--- /dev/null
++++ b/skills/engineering/setup-workflow/SKILL.md
+@@ -0,0 +1,34 @@
++---
++name: setup-workflow
++description: 为当前项目初始化个人开发工作流。复用已有规则，按需配置任务存放位置、领域文档和分诊标签。
++disable-model-invocation: true
++---
++
++# 初始化项目工作流
++
++## 1. 检查项目
++
++确定目标项目，读取现有 `AGENTS.md`、`CLAUDE.md`、`docs/agents/` 和领域文档。查看 Git 远程地址和现有任务记录。远程地址只能证明代码在哪里，不能替用户选择任务平台。
++
++## 2. 推荐最小配置
++
++- **任务位置**：保留项目正在使用的入口。没有入口且现在需要保存规格或小票时，推荐本地 Markdown。使用 GitHub、GitLab 或 Multica 等已有平台时，记录项目、读取与发布方式、依赖表达和关闭规则。当前只在会话做小任务时，可以不配置任务入口。
++- **领域文档**：沿用现有位置。新项目需要配置领域文档时，用根目录 `CONTEXT.md` 和 `docs/adr/`。有多个已划分的领域才推荐 `CONTEXT-MAP.md`。等讨论产出术语或决定再建实际文档。
++- **分诊**：只在项目使用 `triage` 时配置。保留既有标签。没有约定时，使用模板里的名称。
++- **项目规则**：保留项目现有语言、Git 和审查约定。新项目默认用简体中文写给人看的内容，技术标识保留原文。已有 Git 项目没有提交格式约定时，推荐 Conventional Commits。不因初始化安装工具、初始化 Git 或创建远程事项。
++
++列出本次会写或改的文件和对应内容。已经确定的选择不重复问。等待用户确认后再写入。
++
++## 3. 按确认内容写入
++
++优先在已有 `AGENTS.md` 中更新 `## Agent skills`。只有 `CLAUDE.md` 时使用它。两者都没有时创建 `AGENTS.md`。只添加指向本次配置或已存在配置的入口；保留周围内容，不另建一份平行的规则。
++
++从下列模板中选择需要的部分，保留已经生效的项目约定：
++
++- `docs/agents/issue-tracker.md`：[本地 Markdown](issue-tracker-local.md)、[GitHub](issue-tracker-github.md)或 [GitLab](issue-tracker-gitlab.md)。其他平台按已确认的项目操作写入同一个文件。无需配置任务入口时，不创建空文件或占位指针。
++- `docs/agents/domain.md`：[领域文档](domain.md)。只记录布局和读取方式。
++- `docs/agents/triage-labels.md`：[分诊标签](triage-labels.md)。只记录映射，不修改平台上的标签。
++
++## 4. 核对结果
++
++确认每个入口指向真实文件。已有配置没有重复，新项目没有为了占位创建目录或远程事项。报告本次改了什么，哪些配置按用户需要留空。用户只要求检查配置时，报告差异，不写入。
+diff --git a/skills/engineering/setup-workflow/agents/openai.yaml b/skills/engineering/setup-workflow/agents/openai.yaml
+new file mode 100644
+index 0000000..2954774
+--- /dev/null
++++ b/skills/engineering/setup-workflow/agents/openai.yaml
+@@ -0,0 +1,5 @@
++interface:
++  display_name: "Setup Workflow"
++  short_description: "Configure the personal workflow for a project"
++policy:
++  allow_implicit_invocation: false
+diff --git a/skills/engineering/setup-matt-pocock-skills/domain.md b/skills/engineering/setup-workflow/domain.md
+similarity index 100%
+rename from skills/engineering/setup-matt-pocock-skills/domain.md
+rename to skills/engineering/setup-workflow/domain.md
+diff --git a/skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md b/skills/engineering/setup-workflow/issue-tracker-github.md
+similarity index 52%
+rename from skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md
+rename to skills/engineering/setup-workflow/issue-tracker-github.md
+index b258aeb..c00155c 100644
+--- a/skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md
++++ b/skills/engineering/setup-workflow/issue-tracker-github.md
+@@ -32,14 +32,3 @@ Create a GitHub issue.
+ ## When a skill says "fetch the relevant ticket"
+ 
+ Run `gh issue view <number> --comments`.
+-
+-## Wayfinding operations
+-
+-Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
+-
+-- **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `gh issue create --label wayfinder:map`.
+-- **Child ticket**: an issue linked to the map as a GitHub sub-issue (`gh api` on the sub-issues endpoint). Where sub-issues aren't enabled, add the child to a task list in the map body and put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
+-- **Blocking**: GitHub's **native issue dependencies**, the canonical, UI-visible representation. Add an edge with `gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's numeric **database id** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`, _not_ the `#number` or `node_id`). GitHub reports `issue_dependencies_summary.blocked_by` (open blockers only, the live gate). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is closed.
+-- **Frontier query**: list the map's open children (`gh issue list --state open`, scoped to the map's sub-issues / task list), drop any with an open blocker (`issue_dependencies_summary.blocked_by > 0`, or an open issue in the `Blocked by` line) or an assignee; first in map order wins.
+-- **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
+-- **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+diff --git a/skills/engineering/setup-matt-pocock-skills/issue-tracker-gitlab.md b/skills/engineering/setup-workflow/issue-tracker-gitlab.md
+similarity index 59%
+rename from skills/engineering/setup-matt-pocock-skills/issue-tracker-gitlab.md
+rename to skills/engineering/setup-workflow/issue-tracker-gitlab.md
+index 251035a..5b05221 100644
+--- a/skills/engineering/setup-matt-pocock-skills/issue-tracker-gitlab.md
++++ b/skills/engineering/setup-workflow/issue-tracker-gitlab.md
+@@ -33,14 +33,3 @@ Create a GitLab issue.
+ ## When a skill says "fetch the relevant ticket"
+ 
+ Run `glab issue view <number> --comments`.
+-
+-## Wayfinding operations
+-
+-Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
+-
+-- **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `glab issue create --label wayfinder:map`. (On GitLab tiers with native epics, an epic may hold the map instead; a labelled issue works everywhere.)
+-- **Child ticket**: an issue carrying `Part of #<map>` at the top of its description and labels `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
+-- **Blocking**: GitLab's **native blocking link**, the canonical, UI-visible representation. Add it with the `/blocked_by #<n>` quick action, posted as a note (`glab issue note <child> --message "/blocked_by #<blocker>"`). Native blocking links are a Premium/Ultimate feature; on the free tier (or where unavailable) fall back to a `Blocked by: #<n>, #<n>` line at the top of the description. A ticket is unblocked when every blocker is closed.
+-- **Frontier query**: `glab issue list -F json` scoped to the map's children, drop any with an open blocker: a native `blocked_by` link to an open issue (`glab api projects/:id/issues/:iid/links`), or an open issue in the `Blocked by` line, or an assignee; first in map order wins.
+-- **Claim**: `glab issue update <n> --assignee @me`, the session's first write.
+-- **Resolve**: `glab issue note <n> --message "<answer>"`, then `glab issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+diff --git a/skills/engineering/setup-workflow/issue-tracker-local.md b/skills/engineering/setup-workflow/issue-tracker-local.md
+new file mode 100644
+index 0000000..f86a755
+--- /dev/null
++++ b/skills/engineering/setup-workflow/issue-tracker-local.md
+@@ -0,0 +1,19 @@
++# Issue tracker: Local Markdown
++
++Issues and specs for this repo live as markdown files in `.scratch/`.
++
++## Conventions
++
++- One feature per directory: `.scratch/<feature-slug>/`
++- The spec is `.scratch/<feature-slug>/spec.md`
++- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
++- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
++- Comments and conversation history append to the bottom of the file under a `## Comments` heading
++
++## When a skill says "publish to the issue tracker"
++
++Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
++
++## When a skill says "fetch the relevant ticket"
++
++Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+diff --git a/skills/engineering/setup-matt-pocock-skills/triage-labels.md b/skills/engineering/setup-workflow/triage-labels.md
+similarity index 100%
+rename from skills/engineering/setup-matt-pocock-skills/triage-labels.md
+rename to skills/engineering/setup-workflow/triage-labels.md
+diff --git a/skills/engineering/to-spec/SKILL.md b/skills/engineering/to-spec/SKILL.md
+index db988d0..232aea4 100644
+--- a/skills/engineering/to-spec/SKILL.md
++++ b/skills/engineering/to-spec/SKILL.md
+@@ -1,18 +1,10 @@
+ ---
+ name: to-spec
+-description: "Turn the current conversation into a spec and create its Multica Project: no interview, just synthesis of what you've already discussed."
++description: Turn settled discussion into a spec. Save it locally unless the user asks to publish it to the project's tracker.
+ disable-model-invocation: true
+ ---
+ 
+-## Concept anchor
+-
+-A milestone is a Multica **Project**. A ticket is a Multica **Issue** (`MUL-N`). GitHub holds code, pull requests, CI, and merges; it holds no tickets. Find tickets with `multica issue`, not GitHub Issues.
+-
+-Bad → search GitHub Issues for the next ticket. Good → use `multica issue` to find the Project's `MUL-N` tickets.
+-
+-This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
+-
+-Multica is the source of truth for Projects, Issues, comments, assignments, and work status.
++This skill synthesizes the current conversation and the codebase into a spec. Record what is already agreed. Leave undecided items explicit rather than inventing a decision or restarting the interview.
+ 
+ ## Process
+ 
+@@ -22,16 +14,9 @@ Multica is the source of truth for Projects, Issues, comments, assignments, and
+ 
+ Check with the user that these seams match their expectations.
+ 
+-3. Write the spec using the template below, then create one Multica Project for this sprint or delivery goal. Put the current Project's full spec and vision in its description; Multica includes that description in the execution context for agents working on the Project. Keep later Projects rolling: create each with only a title and one-sentence goal, and expand the next Project after the current one is cleared.
+-
+-Use the installed CLI's Project command group:
+-
+-```bash
+-multica project --help
+-multica project create --help
+-```
++3. Write the spec using the template below. Use the path requested by the user, otherwise `.scratch/<feature-slug>/spec.md`. A spec does not require tickets.
+ 
+-Then run `multica project create` with the title and description required by that installed version. The exact create flags and argument order were not confirmed; treat `multica project --help` as authoritative.
++4. Publish to a tracker only if the user asks. Read `docs/agents/issue-tracker.md` for the target and publishing workflow; if it is missing, keep the local spec and ask the user to run `/setup-workflow` before publishing. Confirm the exact external target and content before writing unless the user has already approved both. Give the user the local path or published link.
+ 
+ <spec-template>
+ 
+diff --git a/skills/engineering/to-tickets/SKILL.md b/skills/engineering/to-tickets/SKILL.md
+index 583c98a..a2b9a37 100644
+--- a/skills/engineering/to-tickets/SKILL.md
++++ b/skills/engineering/to-tickets/SKILL.md
+@@ -1,24 +1,18 @@
+ ---
+ name: to-tickets
+-description: Break a plan, spec, or the current conversation into tracer-bullet Multica Issues inside a Project, with explicit boundaries and parent-child stages for ordered batches.
++description: Split a plan, spec, or conversation into independently verifiable tickets. Record dependencies and the limits of each ticket.
+ disable-model-invocation: true
+ ---
+ 
+ # To Tickets
+ 
+-## Concept anchor
+-
+-A milestone is a Multica **Project**. A ticket is a Multica **Issue** (`MUL-N`). GitHub holds code, pull requests, CI, and merges; it holds no tickets. Find tickets with `multica issue`, not GitHub Issues.
+-
+-Bad → search GitHub Issues for the next ticket. Good → use `multica issue` to find the Project's `MUL-N` tickets.
+-
+-Break a plan, spec, or conversation into **Multica Issues** inside the current Project: tracer-bullet vertical slices with explicit boundaries and execution order.
++Split work into independently verifiable tickets. Keep the work local unless the user chooses a configured tracker for it.
+ 
+ ## Process
+ 
+ ### 1. Gather context
+ 
+-Work from whatever is already in the conversation context. If the user passes a spec path, a Multica Issue identifier (`MUL-N`), or a Multica URL, fetch it and read its full body and comments.
++Use the current conversation or read the supplied spec, ticket path, or URL in full. For a tracker reference, use `docs/agents/issue-tracker.md` to resolve the correct project and read the relevant comments.
+ 
+ ### 2. Explore the codebase (optional)
+ 
+@@ -39,9 +33,9 @@ Break the work into **tracer bullet** tickets.
+ 
+ </vertical-slice-rules>
+ 
+-Identify each ticket's genuine **blocking edges** while drafting. When publishing work that needs ordered batches, encode that order with Multica parent-child relationships and `stage`: put the batch Issues under their parent Issue and assign stage numbers in execution order. Keep independent tracer-bullet Issues as siblings in the Project. Multica has no native blocking graph, so parent-child plus stage is the execution model.
++Declare only genuine prerequisites. Record which tickets must finish before this one can start, independent of how the tracker stores the links.
+ 
+-Bad → describe an informal blocking graph that Multica cannot enforce. Good → make the batched work child Issues and assign their execution order with `stage`.
++Use the selected tracker's native links when supported and follow its configured representation otherwise.
+ 
+ Every ticket must state four boundaries:
+ 
+@@ -59,46 +53,28 @@ Record discoveries outside these boundaries in the backlog; leave them out of th
+ Present the proposed breakdown as a numbered list. For each ticket, show:
+ 
+ - **Title**: short descriptive name
+-- **Parent and stage**: its ordered batch position, or "Project-level; no staged parent"
++- **Blocked by**: the tickets that must finish before this one can start, or none
+ - **What it delivers**: the end-to-end behaviour this ticket makes work
+ - **Boundaries**: allowed behavior changes, expected diff size, forbidden abstractions, and required reuse
+ 
+ Ask the user:
+ 
+ - Does the granularity feel right? (too coarse / too fine)
+-- Do the parent-child relationships and stages reflect only genuine blocking order?
++- Are these the only tickets that genuinely block one another?
+ - Should any tickets be merged or split further?
+ 
+ Iterate until the user approves the breakdown.
+ 
+-### 5. Publish Multica Issues
+-
+-Create each approved tracer-bullet ticket as a Multica Issue inside the current Project. Create parent Issues before their children, then create children in stage order. Use `multica issue create`; inspect `multica issue create --help` for the installed version's Project, parent, stage, and body flags. Multica supports `--parent` when creating child Issues; use the installed help as authoritative for every unconfirmed argument.
+-
+-Work the current **frontier**: Project-level Issues that are ready, plus child Issues in the earliest unfinished stage of their parent.
++### 5. Record approved tickets
+ 
+-Multica has no atomic `claim-next`. Pick up a ticket through the workflow wrapper:
++- For local Markdown, write one file per ticket under `.scratch/<feature-slug>/issues/`, in dependency order, with names `NN-<slug>.md`. Put each dependency's number and title in `Blocked by:`. Use `Status: ready-for-agent` and the ticket body below.
++- For a selected external tracker, follow `docs/agents/issue-tracker.md`. If the config is missing, tell the user to run `/setup-workflow`; keep the draft and do not publish to a guessed target. Confirm the exact target and content before external writes unless the user has already approved both. Create prerequisites first, then add links using real ticket IDs.
+ 
+-```bash
+-workflow next --project <current-project> --agent <configured-agent>
+-```
+-
+-The wrapper lists the current Project's `todo` Issues as JSON, selects the highest-priority unassigned Issue, and assigns it to the configured Agent. Its underlying calls are:
+-
+-```text
+-multica issue list --status todo --project <id> --output json
+-multica issue assign MUL-N --to-id <agent-uuid>
+-```
++Report the saved ticket paths or links, and identify the tickets whose prerequisites are already complete. Writing tickets does not assign or start them.
+ 
+ <issue-template>
+ 
+-## Project
+-
+-The current Multica Project.
+-
+-## Parent and stage
+-
+-The parent `MUL-N` and stage number for ordered child work, or "Project-level; no staged parent".
++**Blocked by:** Prerequisite tickets, or none.
+ 
+ ## What to build
+ 
+diff --git a/skills/engineering/triage/SKILL.md b/skills/engineering/triage/SKILL.md
+index 37ddea1..6effe56 100644
+--- a/skills/engineering/triage/SKILL.md
++++ b/skills/engineering/triage/SKILL.md
+@@ -40,7 +40,7 @@ For a PR, the same states read against the attached code: `ready-for-agent` mean
+ 
+ Every triaged issue should carry exactly one category role and one state role. If state roles conflict, flag it and ask the maintainer before doing anything else.
+ 
+-These are canonical role names. The actual label strings used in the issue tracker may differ. The mapping should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
++These are canonical role names. Use the configured mapping for this tracker. If it is missing, ask the user to run `/setup-workflow`.
+ 
+ State transitions: an unlabeled issue normally goes to `needs-triage` first; from there it moves to `needs-info`, `ready-for-agent`, `ready-for-human`, or `wontfix`. `needs-info` returns to `needs-triage` once the reporter replies. The maintainer can override at any time; flag transitions that look unusual and ask before proceeding.
+ 
+@@ -73,7 +73,7 @@ Show counts and a one-line summary per item. Let the maintainer pick.
+ 
+ 3. **Verify the claim.** Before any grilling, check that the claim holds up. For a bug, reproduce it from the reporter's steps. For a PR, confirm the diff does what it claims: check it out, run the relevant tests or commands. Report what happened: confirmed (with code path), failed, or insufficient detail (a strong `needs-info` signal). A confirmed verification makes a much stronger agent brief.
+ 
+-4. **Grill (if needed).** If the request needs fleshing out, call the Skill tool twice, for "grilling" and "domain-modeling", and grill it into shape a round of questions at a time, sharpening domain terms and updating `CONTEXT.md`/ADRs inline as decisions land.
++4. **Interview (if needed).** If the request needs fleshing out, call the Skill tool with "grill-with-docs". Use the project's terms and record qualifying decisions as they land.
+ 
+ 5. **Apply the outcome:**
+    - `ready-for-agent`: post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)).
+diff --git a/skills/engineering/wayfinder/SKILL.md b/skills/engineering/wayfinder/SKILL.md
+deleted file mode 100644
+index 812805b..0000000
+--- a/skills/engineering/wayfinder/SKILL.md
++++ /dev/null
+@@ -1,128 +0,0 @@
+----
+-name: wayfinder
+-description: Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on your issue tracker, and resolve them one at a time until the way to the destination is clear.
+-disable-model-invocation: true
+----
+-
+-A loose idea has arrived, too big for one agent session, and wrapped in fog: the way from here to the **destination** isn't visible yet. Wayfinding is about finding that way, not charging at the destination. This skill charts the way as a **shared map** on the repo's issue tracker, then works its **decision tickets** (questions whose resolution is a decision, not slices of a build to execute) one at a time until the route is clear.
+-
+-The destination varies per effort, and naming it is the first act of charting: it shapes every ticket. It might be a spec to hand off and iterate on, a decision to lock before planning starts, or a change made in place like a data-structure migration. The map is domain-agnostic: engineering work, course content, whatever fits the shape.
+-
+-## Plan, don't do
+-
+-Wayfinder is **planning** by default: each ticket resolves a decision, and the map is done when the way is clear, with nothing left to decide before someone goes and does the thing. The pull to just do the work is usually the signal you've reached the edge of the map and it's time to hand off. An effort can override this in its **Notes**, carrying execution into the map itself, but absent that, produce decisions, not deliverables.
+-
+-## Refer by name
+-
+-Every map and ticket is an issue, so it has a **name**: its title. In everything the human reads (narration, the map's Decisions-so-far), refer to it by that name, never by a bare id, number, or slug. A wall of `#42, #43, #44` is illegible; names read at a glance. The id and URL don't vanish; a name wraps its link, but they ride _inside_ the name, never stand in for it.
+-
+-## The Map
+-
+-The map is a single issue on this repo's issue tracker, labelled `wayfinder:map`, the canonical artifact. Its tickets are child issues of the map.
+-
+-The map is an **index**, not a store. It lists the decisions made and points at the tickets that hold their detail; a decision lives in exactly one place, its ticket, so the map never restates it, only gists it and links.
+-
+-**Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them. If no tracker has been provided, default to the local-markdown tracker.
+-
+-### The map body
+-
+-The whole map at low resolution, loaded once per session. Open tickets are **not** listed: they are open child issues, found by query.
+-
+-```markdown
+-## Destination
+-
+-<what reaching the end of this map looks like: the spec, decision, or change this effort is finding its way to. One or two lines; every session orients to it before choosing a ticket.>
+-
+-## Notes
+-
+-<domain; skills every session should consult; standing preferences for this effort>
+-
+-## Decisions so far
+-
+-<!-- the index: one line per closed ticket, enough to judge relevance, then zoom the link for the detail the ticket holds -->
+-
+-- [<closed ticket title>](link): <one-line gist of the answer>
+-
+-## Not yet specified
+-
+-<!-- see "Fog of war": in-scope fog you can't ticket yet; graduates as the frontier advances -->
+-
+-## Out of scope
+-
+-<!-- see "Out of scope": work ruled beyond the destination; closed, never graduates -->
+-```
+-
+-### Tickets
+-
+-Each ticket is a **child issue** of the map; the tracker's issue id is its identity. Its body is the question, sized to one 100K token agent session:
+-
+-```markdown
+-## Question
+-
+-<the decision or investigation this ticket resolves>
+-```
+-
+-Each ticket carries a `wayfinder:<type>` label, one of `research`, `prototype`, `grilling`, `task` (see [Ticket Types](#ticket-types)).
+-
+-A session **claims** a ticket by assigning it to the dev driving the map, **first**, before any work, so concurrent sessions skip it. That assignee _is_ the claim: an open, unassigned ticket is unclaimed.
+-
+-Blocking uses the tracker's **native** dependency relationship: essential because it renders the frontier _visually_ in the tracker's own UI, so the human sees what's takeable without opening the map. Only a tracker that lacks native blocking falls back to a body convention. A ticket is **unblocked** when every ticket blocking it is closed; the **frontier** is the open, unblocked, unclaimed children, the edge of the known.
+-
+-The answer isn't part of the body; it's recorded on resolution (see [Work through the map](#work-through-the-map)). Assets created while resolving a ticket are linked from the issue, not pasted in.
+-
+-## Ticket Types
+-
+-Every ticket is either **HITL** (human in the loop, worked _with_ a human who speaks for themselves) or **AFK**, driven by the agent alone. A HITL ticket only resolves through that live exchange; the agent never stands in for the human's side of it (a grilling agent that answers its own questions has broken this).
+-
+-- **Research** (AFK): Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved by a subagent that calls the Skill tool with "research". Use when knowledge outside the current working directory is required.
+-- **Prototype** (HITL): Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to (an outline, a rough take, a stub, or UI/logic code) by calling the Skill tool with "prototype". Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
+-- **Grilling** (HITL): Conversation. The default case. Always call the Skill tool twice, for "grilling" and "domain-modeling".
+-- **Task** (HITL or AFK): Manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that _does_ rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. The agent drives it alone where it can (AFK); otherwise it hands the human a precise checklist (HITL). Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later tickets depend on.
+-
+-## Fog of war
+-
+-The map is _deliberately_ incomplete: don't chart what you can't yet see. Beyond the live tickets lies the **fog of war**: the dim view of decisions and investigations you can tell are coming but can't yet pin down, because they hang on questions still open. Resolving a ticket clears the fog ahead of it, graduating whatever's now specifiable into fresh tickets, one at a time, until the way to the destination is clear and no tickets remain.
+-
+-The map's **Not yet specified** section is where that dim view is written down: the suspected question, the area to revisit later. It's the undiscovered frontier _toward_ the destination: everything here is in scope, just not sharp enough to ticket. Write as loosely or as fully as the view allows; it doubles as a signpost for collaborators reading where the effort is headed.
+-
+-**Fog or ticket?** The test is whether you can state the question precisely now, _not_ whether you can answer it now.
+-
+-- **Ticket when** the question is already sharp, even if it's blocked and you can't act on it yet.
+-- **Not yet specified when** you can't yet phrase it that sharply. Don't pre-slice the fog into ticket-sized pieces: it's coarser than a ticket, and one patch may graduate into several tickets, or none, once the frontier reaches it.
+-
+-**Not yet specified** excludes what's already decided (Decisions so far), what's already a live ticket, and what's out of scope (the next section).
+-
+-## Out of scope
+-
+-Fog only ever gathers _toward_ the destination. The destination fixes the scope, so work beyond it is **out of scope**: it isn't fog, and it doesn't belong in **Not yet specified**. It gets its own **Out of scope** section on the map: work you've consciously ruled out of _this_ effort. Scope, not sharpness, lands it here.
+-
+-Out-of-scope work never graduates (the frontier stops at the destination), so it returns only if the destination is redrawn, and then as a fresh effort, not a resumption.
+-
+-Ruling something out of scope is a scoping act, not a step on the route. When a ticket that already exists turns out to sit past the destination (mis-scoped in while charting, or exposed by a resolution), **close it** (a closed ticket is unambiguously off the frontier) and leave one line in the **Out of scope** section: the gist plus why it's out of scope, linking the closed ticket. It stays out of **Decisions so far**, which records the route actually walked; a scope boundary isn't a step on it.
+-
+-## Invocation
+-
+-Two modes. Either way, **never resolve more than one ticket per session**, with the exception of research tickets.
+-
+-### Chart the map
+-
+-User invokes with a loose idea.
+-
+-1. **Name the destination.** Call the Skill tool twice, for "grilling" and "domain-modeling", to pin down what this map is finding its way to: the spec, decision, or change. The destination fixes the scope, so it's settled first.
+-2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. **If this surfaces no fog** (the way to the destination is already clear, the whole journey small enough for one session), you don't need a map. Stop and ask the user how they'd like to proceed.
+-3. **Create the map** (label `wayfinder:map`): Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**.
+-4. **Create the tickets you can specify now** as child issues of the map, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
+-5. **Fire the research subagents.** For each `research` ticket you just created, spin up a subagent that calls the Skill tool with "research" to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket.
+-6. Stop: charting is one session's work; it hand-resolves nothing.
+-
+-### Work through the map
+-
+-User invokes with a map (URL or number). A ticket is **optional**: without one, you pick the next decision, not the user.
+-
+-1. Load the **map**: the low-res view, not every ticket body.
+-2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order. **Claim it**: assign it to yourself before any work.
+-3. Resolve it. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
+-4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
+-5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
+-
+-The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
+diff --git a/skills/engineering/wayfinder/agents/openai.yaml b/skills/engineering/wayfinder/agents/openai.yaml
+deleted file mode 100644
+index b375447..0000000
+--- a/skills/engineering/wayfinder/agents/openai.yaml
++++ /dev/null
+@@ -1,5 +0,0 @@
+-interface:
+-  display_name: "Wayfinder"
+-  short_description: "Map a large effort as decision tickets"
+-policy:
+-  allow_implicit_invocation: false
+diff --git a/skills/in-progress/loop-me/SKILL.md b/skills/in-progress/loop-me/SKILL.md
+index e58a474..c8d10a8 100644
+--- a/skills/in-progress/loop-me/SKILL.md
++++ b/skills/in-progress/loop-me/SKILL.md
+@@ -5,7 +5,7 @@ disable-model-invocation: true
+ argument-hint: "A workflow to design, or nothing to go find one"
+ ---
+ 
+-Run a stateful `/grilling` session whose only output is **workflow** specs. Use the grilling discipline (relentless, a round of questions at a time, a recommended answer attached to each) aimed at the vocabulary and goal below. Create, edit, and delete specs as the grilling resolves things.
++Call the Skill tool with "grill-with-docs" in conversation-only mode. Apply its interview loop to the vocabulary and goal below. Create, edit, and delete workflow specs as the interview resolves things; the workflow specs are the only files this session writes.
+ 
+ ## The loop lens
+ 
+diff --git a/skills/productivity/README.md b/skills/productivity/README.md
+index 0ac94ab..601cb23 100644
+--- a/skills/productivity/README.md
++++ b/skills/productivity/README.md
+@@ -6,7 +6,6 @@ General workflow tools, not code-specific.
+ 
+ Reachable only when you type them (Claude Code: `disable-model-invocation: true`; Codex: `policy.allow_implicit_invocation: false` in `agents/openai.yaml`).
+ 
+-- **[grill-me](./grill-me/SKILL.md)**: Get relentlessly interviewed about a plan or design until every branch of the design tree is resolved.
+ - **[handoff](./handoff/SKILL.md)**: Compact the current conversation into a handoff document so another agent can continue the work.
+ - **[teach](./teach/SKILL.md)**: Teach the user a new skill or concept over multiple sessions, using the current directory as a stateful teaching workspace.
+ - **[to-questionnaire](./to-questionnaire/SKILL.md)**: Turn a decision you can't answer alone into a Markdown questionnaire for the one person who can (filled in async, or together over a meeting).
+@@ -16,5 +15,4 @@ Reachable only when you type them (Claude Code: `disable-model-invocation: true`
+ 
+ Model- or user-reachable (rich trigger phrasing so the model can reach for them).
+ 
+-- **[grilling](./grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved.
+ - **[writing-for-agents](./writing-for-agents/SKILL.md)**: Writing documents for agents: skills, AGENTS.md/CLAUDE.md, and any doc an agent reaches by a pointer.
+diff --git a/skills/productivity/grill-me/SKILL.md b/skills/productivity/grill-me/SKILL.md
+deleted file mode 100644
+index 3947ff9..0000000
+--- a/skills/productivity/grill-me/SKILL.md
++++ /dev/null
+@@ -1,7 +0,0 @@
+----
+-name: grill-me
+-description: A relentless interview to sharpen a plan or design.
+-disable-model-invocation: true
+----
+-
+-Call the Skill tool with "grilling".
+diff --git a/skills/productivity/grill-me/agents/openai.yaml b/skills/productivity/grill-me/agents/openai.yaml
+deleted file mode 100644
+index 4d6fb0c..0000000
+--- a/skills/productivity/grill-me/agents/openai.yaml
++++ /dev/null
+@@ -1,5 +0,0 @@
+-interface:
+-  display_name: "Grill Me"
+-  short_description: "Sharpen a plan through interview"
+-policy:
+-  allow_implicit_invocation: false
+diff --git a/skills/productivity/grilling/SKILL.md b/skills/productivity/grilling/SKILL.md
+deleted file mode 100644
+index 1c2bb7b..0000000
+--- a/skills/productivity/grilling/SKILL.md
++++ /dev/null
+@@ -1,22 +0,0 @@
+----
+-name: grilling
+-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+----
+-
+-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+-
+-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+-
+-Each question should be formatted like so:
+-
+-```
+-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+-
+-➡️ <your recommended answer>
+-```
+-
+-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+-
+-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
+-
+-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+diff --git a/skills/productivity/grilling/agents/openai.yaml b/skills/productivity/grilling/agents/openai.yaml
+deleted file mode 100644
+index ddbdb96..0000000
+--- a/skills/productivity/grilling/agents/openai.yaml
++++ /dev/null
+@@ -1,3 +0,0 @@
+-interface:
+-  display_name: "Grilling"
+-  short_description: "Stress-test thinking a round of questions at a time"
