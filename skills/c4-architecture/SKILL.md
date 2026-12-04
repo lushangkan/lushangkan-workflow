@@ -1,36 +1,36 @@
 ---
 name: c4-architecture
-description: Generate architecture documentation using C4 model Mermaid diagrams. Use when asked to create architecture diagrams, document system architecture, visualize software structure, create C4 diagrams, or generate context/container/component/deployment diagrams. Triggers include "architecture diagram", "C4 diagram", "system context", "container diagram", "component diagram", "deployment diagram", "document architecture", "visualize architecture".
+description: "使用 C4 模型的 Mermaid 图表生成软件架构文档。适用于需要绘制架构图、编写系统架构文档、可视化软件结构、创建 C4 图表，或生成上下文图/容器图/组件图/部署图的场景。触发词包括：架构图、C4 图、系统上下文、容器图、组件图、部署图、'architecture diagram'、'C4 diagram'、'system context'、'container diagram'、'component diagram'、'deployment diagram'、'document architecture'、'visualize architecture'。"
 ---
 
-# C4 Architecture Documentation
+# C4 架构文档
 
-Generate software architecture documentation using C4 model diagrams in Mermaid syntax.
+使用 Mermaid 语法的 C4 模型图表生成软件架构文档。
 
-## Workflow
+## 工作流程
 
-1. **Understand scope** - Determine which C4 level(s) are needed based on audience
-2. **Analyze codebase** - Explore the system to identify components, containers, and relationships
-3. **Generate diagrams** - Create Mermaid C4 diagrams at appropriate abstraction levels
-4. **Document** - Write diagrams to markdown files with explanatory context
+1. **明确范围** —— 根据目标受众确定需要哪些 C4 层级
+2. **分析代码库** —— 探索系统以识别组件、容器及其交互关系
+3. **生成图表** —— 在合适的抽象层级上生成 Mermaid C4 图表
+4. **沉淀文档** —— 将图表写入 Markdown 文件并补充必要的背景说明
 
-## C4 Diagram Levels
+## C4 图表层级
 
-Select the appropriate level based on the documentation need:
+根据文档需求选择合适的层级：
 
-| Level | Diagram Type | Audience | Shows | When to Create |
-|-------|-------------|----------|-------|----------------|
-| 1 | **C4Context** | Everyone | System + external actors | Always (required) |
-| 2 | **C4Container** | Technical | Apps, databases, services | Always (required) |
-| 3 | **C4Component** | Developers | Internal components | Only if adds value |
-| 4 | **C4Deployment** | DevOps | Infrastructure nodes | For production systems |
-| - | **C4Dynamic** | Technical | Request flows (numbered) | For complex workflows |
+| 层级 | 图表类型 | 目标受众 | 展示内容 | 何时创建 |
+|------|----------|----------|----------|----------|
+| 1 | **C4Context** | 所有人 | 系统本身 + 外部参与方 | 始终创建（必选） |
+| 2 | **C4Container** | 技术人员 | 应用、数据库、服务 | 始终创建（必选） |
+| 3 | **C4Component** | 开发者 | 容器内部组件 | 仅在确有价值时创建 |
+| 4 | **C4Deployment** | DevOps | 基础设施与部署节点 | 面向生产系统 |
+| - | **C4Dynamic** | 技术人员 | 请求流转链路（带序号） | 面向复杂业务流程 |
 
-**Key Insight:** "Context + Container diagrams are sufficient for most software development teams." Only create Component/Code diagrams when they genuinely add value.
+**核心原则**：“对大多数软件开发团队而言，上下文图（Context）+ 容器图（Container）已经足够。”只有在确实能带来清晰价值时，才补充组件图或代码级图表。
 
-## Quick Start Examples
+## 快速上手示例
 
-### System Context (Level 1)
+### 系统上下文图（Level 1）
 ```mermaid
 C4Context
   title System Context - Workout Tracker
@@ -43,7 +43,7 @@ C4Context
   Rel(app, browser, "Persists data to", "IndexedDB")
 ```
 
-### Container Diagram (Level 2)
+### 容器图（Level 2）
 ```mermaid
 C4Container
   title Container Diagram - Workout Tracker
@@ -61,7 +61,7 @@ C4Container
   Rel(pinia, indexeddb, "Persists", "Dexie ORM")
 ```
 
-### Component Diagram (Level 3)
+### 组件图（Level 3）
 ```mermaid
 C4Component
   title Component Diagram - Workout Feature
@@ -79,7 +79,7 @@ C4Component
   Rel(useWorkout, workoutRepo, "Saves to")
 ```
 
-### Dynamic Diagram (Request Flow)
+### 动态图（请求链路）
 ```mermaid
 C4Dynamic
   title Dynamic Diagram - User Sign In Flow
@@ -99,7 +99,7 @@ C4Dynamic
   UpdateRelStyle(spa, signIn, $textColor="blue", $offsetY="-30")
 ```
 
-### Deployment Diagram
+### 部署图
 ```mermaid
 C4Deployment
   title Deployment Diagram - Production
@@ -121,9 +121,9 @@ C4Deployment
   Rel(api, db, "Reads/writes", "JDBC")
 ```
 
-## Element Syntax
+## 元素语法
 
-### People and Systems
+### 人员与系统
 ```
 Person(alias, "Label", "Description")
 Person_Ext(alias, "Label", "Description")       # External person
@@ -133,7 +133,7 @@ SystemDb(alias, "Label", "Description")         # Database system
 SystemQueue(alias, "Label", "Description")      # Queue system
 ```
 
-### Containers
+### 容器
 ```
 Container(alias, "Label", "Technology", "Description")
 Container_Ext(alias, "Label", "Technology", "Description")
@@ -141,14 +141,14 @@ ContainerDb(alias, "Label", "Technology", "Description")
 ContainerQueue(alias, "Label", "Technology", "Description")
 ```
 
-### Components
+### 组件
 ```
 Component(alias, "Label", "Technology", "Description")
 Component_Ext(alias, "Label", "Technology", "Description")
 ComponentDb(alias, "Label", "Technology", "Description")
 ```
 
-### Boundaries
+### 边界
 ```
 Enterprise_Boundary(alias, "Label") { ... }
 System_Boundary(alias, "Label") { ... }
@@ -156,7 +156,7 @@ Container_Boundary(alias, "Label") { ... }
 Boundary(alias, "Label", "type") { ... }
 ```
 
-### Relationships
+### 关系
 ```
 Rel(from, to, "Label")
 Rel(from, to, "Label", "Technology")
@@ -167,63 +167,63 @@ Rel_L(from, to, "Label")                        # Leftward
 Rel_R(from, to, "Label")                        # Rightward
 ```
 
-### Deployment Nodes
+### 部署节点
 ```
 Deployment_Node(alias, "Label", "Type", "Description") { ... }
 Node(alias, "Label", "Type", "Description") { ... }  # Shorthand
 ```
 
-## Styling and Layout
+## 样式与布局
 
-### Layout Configuration
+### 布局配置
 ```
 UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
-- `$c4ShapeInRow` - Number of shapes per row (default: 4)
-- `$c4BoundaryInRow` - Number of boundaries per row (default: 2)
+- `$c4ShapeInRow` —— 每行显示的元素数量（默认：4）
+- `$c4BoundaryInRow` —— 每行显示的边界数量（默认：2）
 
-### Element Styling
+### 元素样式
 ```
 UpdateElementStyle(alias, $fontColor="red", $bgColor="grey", $borderColor="red")
 ```
 
-### Relationship Styling
+### 关系样式
 ```
 UpdateRelStyle(from, to, $textColor="blue", $lineColor="blue", $offsetX="5", $offsetY="-10")
 ```
-Use `$offsetX` and `$offsetY` to fix overlapping relationship labels.
+使用 `$offsetX` 和 `$offsetY` 调整关系标签位置，解决文字重叠问题。
 
-## Best Practices
+## 最佳实践
 
-### Essential Rules
+### 基本规则
 
-1. **Every element must have**: Name, Type, Technology (where applicable), and Description
-2. **Use unidirectional arrows only** - Bidirectional arrows create ambiguity
-3. **Label arrows with action verbs** - "Sends email using", "Reads from", not just "uses"
-4. **Include technology labels** - "JSON/HTTPS", "JDBC", "gRPC"
-5. **Stay under 20 elements per diagram** - Split complex systems into multiple diagrams
+1. **每个元素都必须包含**：名称（Name）、类型（Type）、技术栈（Technology，如适用）和职责描述（Description）
+2. **只使用单向箭头** —— 双向箭头容易产生调用方向歧义
+3. **关系标签使用具体动词短语** —— 如“通过……发送邮件”、“读取自……”，避免笼统地只写“使用”
+4. **标注通信协议或技术** —— 如 "JSON/HTTPS"、"JDBC"、"gRPC"
+5. **单图元素不超过 20 个** —— 复杂系统应拆分为多张聚焦的图表
 
-### Clarity Guidelines
+### 清晰度指南
 
-1. **Start at Level 1** - Context diagrams help frame the system scope
-2. **One diagram per file** - Keep diagrams focused on a single abstraction level
-3. **Meaningful aliases** - Use descriptive aliases (e.g., `orderService` not `s1`)
-4. **Concise descriptions** - Keep descriptions under 50 characters when possible
-5. **Always include a title** - "System Context diagram for [System Name]"
+1. **从第 1 层起步** —— 先用上下文图划定系统边界
+2. **每文件一张图** —— 让每张图聚焦于单一抽象层级
+3. **使用语义化别名** —— 使用表意明确的别名（如 `orderService`，而不是 `s1`）
+4. **描述简明扼要** —— 尽量将说明控制在精炼短语内（英文约 50 字符以内）
+5. **始终添加标题** —— 例如“System Context diagram for [System Name]”或对应的中文标题
 
-### What to Avoid
+### 需避免的反模式
 
-See [references/common-mistakes.md](references/common-mistakes.md) for detailed anti-patterns:
-- Confusing containers (deployable) vs components (non-deployable)
-- Modeling shared libraries as containers
-- Showing message brokers as single containers instead of individual topics
-- Adding undefined abstraction levels like "subcomponents"
-- Removing type labels to "simplify" diagrams
+详细反模式请参阅 [references/common-mistakes.md](references/common-mistakes.md)：
+- 混淆容器（可独立部署）与组件（不可独立部署）
+- 将共享代码库建模为独立容器
+- 把消息中间件画成一个大黑盒容器，而不是拆分为具体的 Topic/队列
+- 臆造未定义的抽象层级（例如“子组件”）
+- 为了“简化”图表而删掉元素类型标签
 
-## Microservices Guidelines
+## 微服务建模指南
 
-### Single Team Ownership
-Model each microservice as a **container** (or container group):
+### 单团队负责
+将每个微服务建模为**容器**（或容器组）：
 ```mermaid
 C4Container
   title Microservices - Single Team
@@ -236,8 +236,8 @@ C4Container
   }
 ```
 
-### Multi-Team Ownership
-Promote microservices to **software systems** when owned by separate teams:
+### 多团队负责
+当微服务分属不同团队维护时，将其提升为独立的**软件系统**：
 ```mermaid
 C4Context
   title Microservices - Multi-Team
@@ -252,8 +252,8 @@ C4Context
   Rel(orderSystem, paymentSystem, "Processes payment")
 ```
 
-### Event-Driven Architecture
-Show individual topics/queues as containers, NOT a single "Kafka" box:
+### 事件驱动架构
+将具体的 Topic/队列分别建模为容器，不要画成一个笼统的 "Kafka" 方块：
 ```mermaid
 C4Container
   title Event-Driven Architecture
@@ -269,27 +269,27 @@ C4Container
   Rel(orderService, stockTopic, "Subscribes to")
 ```
 
-## Output Location
+## 输出位置
 
-Write architecture documentation to `docs/architecture/` with naming convention:
-- `c4-context.md` - System context diagram
-- `c4-containers.md` - Container diagram
-- `c4-components-{feature}.md` - Component diagrams per feature
-- `c4-deployment.md` - Deployment diagram
-- `c4-dynamic-{flow}.md` - Dynamic diagrams for specific flows
+架构文档统一写入 `docs/architecture/` 目录，并遵循以下命名约定：
+- `c4-context.md` —— 系统上下文图
+- `c4-containers.md` —— 容器图
+- `c4-components-{feature}.md` —— 按功能模块划分的组件图
+- `c4-deployment.md` —— 部署图
+- `c4-dynamic-{flow}.md` —— 针对特定流程的动态图
 
-## Audience-Appropriate Detail
+## 按受众选择合适粒度
 
-| Audience | Recommended Diagrams |
-|----------|---------------------|
-| Executives | System Context only |
-| Product Managers | Context + Container |
-| Architects | Context + Container + key Components |
-| Developers | All levels as needed |
-| DevOps | Container + Deployment |
+| 受众 | 推荐图表 |
+|------|----------|
+| 管理层 | 仅系统上下文图（Context） |
+| 产品经理 | 上下文图 + 容器图 |
+| 架构师 | 上下文图 + 容器图 + 核心组件图 |
+| 开发者 | 按需覆盖所有层级 |
+| DevOps | 容器图 + 部署图 |
 
-## References
+## 参考文档
 
-- [references/c4-syntax.md](references/c4-syntax.md) - Complete Mermaid C4 syntax
-- [references/common-mistakes.md](references/common-mistakes.md) - Anti-patterns to avoid
-- [references/advanced-patterns.md](references/advanced-patterns.md) - Microservices, event-driven, deployment
+- [references/c4-syntax.md](references/c4-syntax.md) —— 完整的 Mermaid C4 语法参考
+- [references/common-mistakes.md](references/common-mistakes.md) —— 需规避的常见反模式
+- [references/advanced-patterns.md](references/advanced-patterns.md) —— 微服务、事件驱动与部署架构模式

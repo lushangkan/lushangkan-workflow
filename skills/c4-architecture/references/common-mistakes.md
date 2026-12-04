@@ -1,15 +1,15 @@
-# Common C4 Model Mistakes to Avoid
+# C4 模型常见误区与避坑指南
 
-This guide documents frequent anti-patterns and errors when creating C4 architecture diagrams, with examples of what to do instead.
+本指南总结了绘制 C4 架构图时最常见的反模式与错误，并给出对应的正确示范。
 
-## Abstraction Level Mistakes
+## 抽象层级误区
 
-### 1. Confusing Containers and Components
+### 1. 混淆容器（Container）与组件（Component）
 
-**The Problem:**
-Containers are **deployable units** (applications, services, databases). Components are **non-deployable elements inside a container** (modules, classes, packages).
+**问题所在**：
+容器是**可独立部署的运行单元**（应用、服务、数据库）；组件是**容器内部不可独立部署的代码结构**（模块、类、包）。
 
-**Wrong - Java class shown as container:**
+**错误示范 —— 将 Java 类画成容器**：
 ```mermaid
 C4Container
   title WRONG: Class as Container
@@ -22,7 +22,7 @@ C4Container
   Rel(userService, db, "Queries")
 ```
 
-**Correct - Classes as components inside a container:**
+**正确示范 —— 将类作为容器内部的组件**：
 ```mermaid
 C4Component
   title CORRECT: Classes as Components
@@ -40,30 +40,30 @@ C4Component
   Rel(userRepo, db, "Queries", "JDBC")
 ```
 
-### 2. Adding Undefined Abstraction Levels
+### 2. 臆造未定义的抽象层级
 
-**The Problem:**
-C4 defines exactly four levels. Don't invent "subcomponents", "modules", or other arbitrary levels.
+**问题所在**：
+C4 明确只定义了四个层级，不要自行发明“子组件”、“模块层”等随意层级。
 
-**Wrong:**
-- Level 3.5: "Subcomponents"
-- Level 2.5: "Microservice groups"
-- Custom levels like "packages" or "modules"
+**错误示范**：
+- Level 3.5：“子组件（Subcomponents）”
+- Level 2.5：“微服务组（Microservice groups）”
+- 自定义层级，如“包（packages）”或“模块（modules）”
 
-**Correct:**
-Stick to Person, Software System, Container, Component. If you need more detail, you're at Level 4 (Code) which should use UML class diagrams.
+**正确示范**：
+严格遵循 Person、Software System、Container、Component 四层概念。若需更细颗粒度，就已经进入 Level 4（Code），应使用 UML 类图表达。
 
-### 3. Vague Subsystems
+### 3. 使用含糊的“子系统（Subsystem）”概念
 
-**The Problem:**
-"Subsystem" is ambiguous. Is it a system, container, or component?
+**问题所在**：
+“子系统”语义模糊：它究竟是系统、容器还是组件？
 
-**Wrong:**
+**错误示范**：
 ```
 Subsystem(orders, "Order Subsystem", "Handles orders")
 ```
 
-**Correct - Be specific:**
+**正确示范 —— 明确具体层级**：
 ```
 System(orderSystem, "Order System", "Handles order lifecycle")
 # OR
@@ -72,12 +72,12 @@ Container(orderService, "Order Service", "Java", "Order processing API")
 Component(orderProcessor, "Order Processor", "Spring Bean", "Order business logic")
 ```
 
-## Shared Libraries Mistake
+## 共享代码库误区
 
-**The Problem:**
-Modeling a shared library as a container implies it's an independently running service. Libraries are copied into applications, not deployed separately.
+**问题所在**：
+把共享代码库画成容器，会误导读者以为它是一个独立运行的服务。代码库是打包进各个应用程序内部的，而非单独部署。
 
-**Wrong - Library as separate container:**
+**错误示范 —— 将代码库画成独立容器**：
 ```mermaid
 C4Container
   title WRONG: Library as Container
@@ -90,7 +90,7 @@ C4Container
   Rel(serviceB, sharedLib, "Uses")
 ```
 
-**Correct - Show library within each service:**
+**正确示范 —— 在各自服务内部体现代码库**：
 ```mermaid
 C4Component
   title CORRECT: Library in Each Service
@@ -106,16 +106,16 @@ C4Component
   }
 ```
 
-Or simply omit the library from architecture diagrams since it's an implementation detail.
+或者干脆在架构图中省略共享库，因为它通常只属于实现细节。
 
-## Message Broker Mistakes
+## 消息中间件误区
 
-### Single Message Bus Anti-Pattern
+### 单一消息总线反模式
 
-**The Problem:**
-Showing Kafka/RabbitMQ as a single container creates a misleading "hub and spoke" diagram that hides actual data flows.
+**问题所在**：
+把 Kafka/RabbitMQ 画成单个容器，会产生误导性的“中心辐射（hub and spoke）”图，完全掩盖服务之间真实的数据流向。
 
-**Wrong - Central message bus:**
+**错误示范 —— 中心化消息总线**：
 ```mermaid
 C4Container
   title WRONG: Central Message Bus
@@ -130,7 +130,7 @@ C4Container
   Rel(paymentSvc, kafka, "Publishes/Subscribes")
 ```
 
-**Correct - Individual topics:**
+**正确示范 —— 拆分展示具体 Topic**：
 ```mermaid
 C4Container
   title CORRECT: Individual Topics
@@ -151,7 +151,7 @@ C4Container
   Rel(orderSvc, paymentComplete, "Consumes")
 ```
 
-**Alternative - Topics on relationship labels:**
+**替代方案 —— 将 Topic 标注在关系连线上**：
 ```mermaid
 C4Container
   title ALTERNATIVE: Topics as Labels
@@ -165,14 +165,14 @@ C4Container
   Rel(paymentSvc, orderSvc, "payment.complete", "Kafka")
 ```
 
-## External Systems Mistakes
+## 外部系统误区
 
-### Showing Internal Details of External Systems
+### 暴露外部系统的内部细节
 
-**The Problem:**
-You don't control external systems. Showing their internals creates coupling and becomes stale quickly.
+**问题所在**：
+你无法控制外部系统的内部实现。把外部系统的内部组件画出来既会制造虚假耦合，又会很快过时。
 
-**Wrong - External system internals:**
+**错误示范 —— 展开外部系统内部结构**：
 ```mermaid
 C4Container
   title WRONG: External System Internals
@@ -188,7 +188,7 @@ C4Container
   Rel(myApp, stripeApi, "Charges cards")
 ```
 
-**Correct - External system as black box:**
+**正确示范 —— 将外部系统视为黑盒**：
 ```mermaid
 C4Context
   title CORRECT: External System Black Box
@@ -199,139 +199,139 @@ C4Context
   Rel(myApp, stripe, "Processes payments", "REST API")
 ```
 
-## Metadata and Documentation Mistakes
+## 元数据与说明误区
 
-### 1. Removing Type Labels
+### 1. 删除类型标签
 
-**The Problem:**
-Removing element type labels (Container, Component, System) to "simplify" diagrams creates ambiguity.
+**问题所在**：
+为了“简化”画面而去掉元素类型标签（Container、Component、System）会导致歧义。
 
-**Wrong:**
+**错误示范**：
 ```
 Box(api, "API")  # What is this? System? Container? Component?
 ```
 
-**Correct:**
+**正确示范**：
 ```
 Container(api, "API Application", "Spring Boot", "REST API backend")
 ```
 
-### 2. Missing Descriptions
+### 2. 缺少职责描述
 
-**The Problem:**
-Elements without descriptions force viewers to guess their purpose.
+**问题所在**：
+没有描述的元素会迫使读者靠猜来理解它的作用。
 
-**Wrong:**
+**错误示范**：
 ```
 Container(svc, "Service", "Java")
 ```
 
-**Correct:**
+**正确示范**：
 ```
 Container(orderSvc, "Order Service", "Spring Boot", "Manages order lifecycle and fulfillment")
 ```
 
-### 3. Generic Relationship Labels
+### 3. 关系标签过于笼统
 
-**The Problem:**
-Labels like "uses" or "communicates with" don't explain what data flows or why.
+**问题所在**：
+“使用（uses）”、“通信（communicates with）”这类标签无法说明传递了什么数据、出于什么目的。
 
-**Wrong:**
+**错误示范**：
 ```
 Rel(frontend, api, "Uses")
 Rel(api, db, "Accesses")
 ```
 
-**Correct:**
+**正确示范**：
 ```
 Rel(frontend, api, "Fetches products, submits orders", "JSON/HTTPS")
 Rel(api, db, "Reads/writes order data", "JDBC")
 ```
 
-## Diagram Scope Mistakes
+## 图表范围误区
 
-### 1. Not Tailoring to Audience
+### 1. 未按受众调整粒度
 
-**The Problem:**
-Showing Level 4 code diagrams to executives, or only Level 1 to developers who need implementation details.
+**问题所在**：
+把 Level 4 代码图拿给管理层看，或者只给需要落地细节的开发者看 Level 1 上下文图。
 
-| Audience | Appropriate Levels |
-|----------|-------------------|
-| Executives | Level 1 (Context) only |
-| Product Managers | Levels 1-2 |
-| Architects | Levels 1-3 |
-| Developers | All levels as needed |
-| DevOps | Levels 2 + Deployment |
+| 受众 | 合适层级 |
+|------|----------|
+| 管理层 | 仅 Level 1（Context） |
+| 产品经理 | Level 1–2 |
+| 架构师 | Level 1–3 |
+| 开发者 | 按需覆盖所有层级 |
+| DevOps | Level 2 + 部署图（Deployment） |
 
-### 2. Creating All Four Levels by Default
+### 2. 默认把四层全画完
 
-**The Problem:**
-Not every system needs all four levels. Level 3 (Component) and Level 4 (Code) often add no value.
+**问题所在**：
+并非每个系统都需要全部四层。Level 3（Component）和 Level 4（Code）在很多场景下并无额外价值。
 
-**Guidance:**
-- **Always create:** Context (L1) and Container (L2)
-- **Create if valuable:** Component (L3) for complex containers
-- **Rarely create:** Code (L4) - let IDEs generate these
+**建议策略**：
+- **始终创建**：上下文图（L1）与容器图（L2）
+- **确有价值再创建**：针对复杂容器补充组件图（L3）
+- **极少手绘**：代码图（L4）—— 交给 IDE 自动生成即可
 
-### 3. Too Many Elements Per Diagram
+### 3. 单图元素过多
 
-**The Problem:**
-Diagrams with 20+ elements become unreadable.
+**问题所在**：
+元素超过 20 个的架构图几乎无法阅读。
 
-**Simon Brown's advice:** "If a diagram with a dozen boxes is hard to understand, don't draw a diagram with a dozen boxes!"
+**Simon Brown 的建议**：“如果一张有十几个方框的图已经难以理解，那就别画有十几个方框的图！”
 
-**Solutions:**
-- Split by bounded context or domain
-- Create separate diagrams per service
-- Show one service + its direct dependencies
-- Use multiple focused diagrams instead of one comprehensive diagram
+**解决思路**：
+- 按限界上下文（Bounded Context）或业务域拆分
+- 为每个服务单独绘制图表
+- 只展示单个服务及其直接依赖
+- 用多张聚焦的小图取代一张大而全的总图
 
-## Arrow Mistakes
+## 箭头误区
 
-### 1. Bidirectional Arrows
+### 1. 滥用双向箭头
 
-**The Problem:**
-Bidirectional arrows are ambiguous. Who initiates the call? What flows each direction?
+**问题所在**：
+双向箭头语义不清：到底是谁发起的调用？双向分别流转什么数据？
 
-**Wrong:**
+**错误示范**：
 ```
 BiRel(frontend, api, "Data")  # Ambiguous direction
 ```
 
-**Correct:**
+**正确示范**：
 ```
 Rel(frontend, api, "Requests products", "JSON/HTTPS")
 Rel(api, frontend, "Returns product data", "JSON/HTTPS")
 ```
 
-Or show the initiator's perspective:
+或者仅从调用发起方的视角标注单向箭头：
 ```
 Rel(frontend, api, "Fetches products", "JSON/HTTPS")
 ```
 
-### 2. Unlabeled Arrows
+### 2. 箭头缺少标签
 
-**The Problem:**
-Arrows without labels force readers to guess what flows between elements.
+**问题所在**：
+不写标签的箭头会让读者无从判断元素之间的交互内容。
 
-**Wrong:**
+**错误示范**：
 ```
 Rel(orderSvc, paymentSvc)
 ```
 
-**Correct:**
+**正确示范**：
 ```
 Rel(orderSvc, paymentSvc, "Requests payment authorization", "gRPC")
 ```
 
-## Deployment Diagram Mistakes
+## 部署图误区
 
-### 1. Deployment Details in Container Diagrams
+### 1. 在容器图中混入部署细节
 
-**The Problem:**
-Container diagrams should show logical architecture, not infrastructure details.
+**问题所在**：
+容器图应聚焦逻辑架构，而非物理或云基础设施细节。
 
-**Wrong - Infrastructure in container diagram:**
+**错误示范 —— 容器图中混入基础设施**：
 ```mermaid
 C4Container
   title WRONG: Infrastructure in Container Diagram
@@ -344,7 +344,7 @@ C4Container
   ContainerDb(replica, "Read Replica", "PostgreSQL", "Read")
 ```
 
-**Correct - Use Deployment diagram for infrastructure:**
+**正确示范 —— 用部署图表达基础设施**：
 ```mermaid
 C4Deployment
   title CORRECT: Deployment Diagram for Infrastructure
@@ -365,73 +365,73 @@ C4Deployment
   }
 ```
 
-### 2. Missing Environment Context
+### 2. 缺少环境上下文
 
-**The Problem:**
-Deployment diagrams should specify which environment (production, staging, dev).
+**问题所在**：
+部署图必须明确所描述的环境（生产、预发还是开发环境）。
 
-**Wrong:**
+**错误示范**：
 ```
 C4Deployment
   title Deployment Diagram  # Which environment?
 ```
 
-**Correct:**
+**正确示范**：
 ```
 C4Deployment
   title Deployment Diagram - Production (AWS us-east-1)
 ```
 
-## Consistency Mistakes
+## 一致性误区
 
-### 1. Inconsistent Notation Across Diagrams
+### 1. 跨图表的记号与命名不一致
 
-**The Problem:**
-Using different colors, shapes, or terminology for the same elements across diagrams.
+**问题所在**：
+同一元素在不同图表中混用不同颜色、形状或术语。
 
-**Wrong:**
-- Context diagram: "Payment System" (blue)
-- Container diagram: "Payment Service" (green)
-- Component diagram: "Payment Module" (red)
+**错误示范**：
+- 上下文图：“Payment System”（蓝色）
+- 容器图：“Payment Service”（绿色）
+- 组件图：“Payment Module”（红色）
 
-**Correct:**
-Use consistent naming, colors, and styling. Create a style guide for your team.
+**正确示范**：
+在整套架构图中保持命名、配色与样式统一，并为团队建立统一的绘图规范。
 
-### 2. No Legend/Key
+### 2. 缺少图例说明
 
-**The Problem:**
-Assuming viewers understand your notation without explanation.
+**问题所在**：
+默认读者不用说明就能看懂自定义记号含义。
 
-**Solution:**
-Always include a legend explaining colors, shapes, and line styles. Even for "obvious" elements.
+**解决思路**：
+始终附上说明颜色、形状和线型的图例，哪怕元素看起来“显而易见”。
 
-## Decision Documentation Mistakes
+## 架构决策记录误区
 
-### Showing Decision Process in Diagrams
+### 在图表中展示决策过程
 
-**The Problem:**
-Architecture diagrams show **outcomes** of decisions, not the decision-making process.
+**问题所在**：
+架构图应展示决策的**最终结果**，而不是决策推演过程。
 
-**Wrong approach:**
-Including "Option A vs Option B" annotations in diagrams.
+**错误做法**：
+在图表中标注“方案 A vs 方案 B”。
 
-**Correct approach:**
-- Document decisions separately in Architecture Decision Records (ADRs)
-- Link ADRs to relevant diagrams
-- Diagrams show the chosen architecture, ADRs explain why
+**正确做法**：
+- 将决策过程与权衡单独记录在架构决策记录（ADR）中
+- 将 ADR 与对应架构图互相链接
+- 架构图说明“选定了什么架构”，ADR 说明“为什么这么选”
 
-## Quick Reference: Checklist
+## 速查清单
 
-Before finalizing any C4 diagram, verify:
+定稿任何 C4 架构图前，逐项核对：
 
-- [ ] Every element has: name, type, technology (if applicable), description
-- [ ] All arrows are unidirectional with action verb labels
-- [ ] Technology/protocol included on relationships
-- [ ] Diagram has a clear, specific title
-- [ ] Under 20 elements (ideally under 15)
-- [ ] Appropriate level for the target audience
-- [ ] Containers are deployable, components are not
-- [ ] External systems shown as black boxes
-- [ ] Message topics shown individually (not as single broker)
-- [ ] No infrastructure details in container diagrams
-- [ ] Consistent with other diagrams in the set
+- [ ] 每个元素均具备名称、类型、技术栈（如适用）和职责描述
+- [ ] 所有箭头均为单向，且配有动词短语标签
+- [ ] 关系连线标注了技术或通信协议
+- [ ] 图表包含清晰具体的标题
+- [ ] 元素数量控制在 20 个以内（理想情况不超过 15 个）
+- [ ] 抽象层级契合目标受众
+- [ ] 容器均为可独立部署单元，组件为不可独立部署单元
+- [ ] 外部系统统一作为黑盒表达
+- [ ] 消息 Topic 逐一拆开展示（不画成单一消息总线）
+- [ ] 容器图中未混入基础设施部署细节
+- [ ] 与同套文档中的其他图表保持命名和风格一致

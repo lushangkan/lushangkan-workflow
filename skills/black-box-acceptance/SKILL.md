@@ -1,58 +1,58 @@
 ---
 name: black-box-acceptance
-description: "Zero-hint, source-blind black-box UX and end-to-end acceptance testing for user-interactive tasks. Aggregated at major milestones / GitHub Issue closeout (not every micro-ticket), preferring a non-implementer provider model with zero feature hints so the validator discovers and walks the full user path from scratch, then posts a report to the GitHub Issue."
+description: "面向用户交互任务的零提示、源码盲测黑盒 UX 与端到端验收。按大进展或 GitHub Issue 收口汇总触发（不按每个微任务逐个跑），优先选用非实现提供商模型且不给任何功能提示，让验证者从零发现并走通完整用户路径，最后将报告写入对应 GitHub Issue。"
 ---
 
-# Zero-Hint Black-Box Acceptance
+# 零提示黑盒验收（Zero-Hint Black-Box Acceptance）
 
-Verify user-interactive features by having a **fresh, zero-context, zero-hint agent** experience the real running product from scratch, walk the full user journey, and report what it understood and where it hesitated.
+通过派发一个**全新、零上下文、零提示的代理**从零体验真实运行中的产品，走通完整用户旅程并如实报告它的理解与卡顿点，以此验收涉及用户交互的功能。
 
-## When to Trigger (Aggregated, Cost-Aware)
+## 何时触发（汇总触发、控制成本）
 
-- **Applies to:** tasks involving user interaction (Web UI, desktop app, interactive CLI/TUI).
-- **Cadence:** Do **not** run on every small subtask/ticket. Aggregate and run at **major checkpoints** (e.g. after several subtasks land, or when closing a **GitHub Issue** major progress deliverable) to save time and cost.
-- **Non-UX tasks** (pure backend, libraries, scripts): use empirical cross-provider verification in `/code-review` and `/orchestrate-agents` instead, also posted to the GitHub Issue.
+- **适用范围：** 涉及用户交互的任务（Web UI、桌面应用、交互式 CLI/TUI）。
+- **触发节奏：** **不要**在每个小任务或单票上都跑。在大检查点汇总执行（例如数个子任务合并后，或关闭某个 **GitHub Issue** 大进展交付物时），以节省时间和成本。
+- **非 UX 任务**（纯后端、基础库、脚本）：改用 `/code-review` 和 `/orchestrate-agents` 中的跨提供商实证核验，同样将结论写入对应 GitHub Issue。
 
-## Model & Isolation Rules
+## 模型与隔离规则
 
-1. **Cross-provider model first:** Consult `model-routing`. Pick a strong visual/interactive model from a **different provider** than the one that implemented the feature (e.g., if Gemini built the frontend, prefer OpenAI or Claude to test; if no second provider exists, fall back to a fresh same-provider agent and state `same-provider fallback`).
-2. **Fresh zero-context agent:** Always dispatch a brand-new validator agent (`black-box-validator` or fresh isolated subagent). The implementing session must **never** self-validate.
-3. **Zero-hint anti-leakage hygiene (borrowed from `pstack` `eval.md`):**
-   - **Give the validator NOTHING about what the feature is supposed to do.** No spec, no PR description, no implementation docs, no feature list, no hints like "verify that X button saves Y".
-   - Sanitize directory names, URLs, and prompt text: avoid leaking expected outcomes or words like `eval`, `expected`, `rubric`, `should-pass`.
-   - Hand the validator **only**:
-     1. The live entrypoint (URL, running app window, or CLI command — launched and doctor-checked beforehand by the parent agent per `docs/agents/verification.md`);
-     2. Test account / allowed fixture credentials (if login is strictly required to enter the app) and safety boundaries (forbidden destructive external actions);
-     3. The neutral blind-test brief below.
+1. **优先跨提供商模型：** 先查 `model-routing`。选择与实现方**不同提供商**的强视觉/交互模型（例如前端由 Gemini 实现时，优先选 OpenAI 或 Claude 测试；若环境内没有第二提供商，则退回同提供商全新代理并明确标注 `same-provider fallback`）。
+2. **全新零上下文代理：** 始终派发全新的验证代理（`black-box-validator` 或全新隔离的子代理）。实现会话**绝不允许**自我验收。
+3. **零提示防泄漏卫生规范（借鉴 `pstack` `eval.md`）：**
+   - **绝不向验证者透露任何“该功能应该做什么”的信息。** 不给 spec、不给 PR 描述、不给实现文档、不给功能清单，也不给“验证 X 按钮能否保存 Y”这类提示。
+   - 净化目录名、URL 与提示词文本：避免泄漏预期结果，或出现 `eval`、`expected`、`rubric`、`should-pass` 等字样。
+   - **仅向验证者提供以下三项：**
+     1. 实时入口（URL、运行中的应用窗口或 CLI 命令——由父代理事先按 `docs/agents/verification.md` 启动并跑通 doctor 检查）；
+     2. 测试账号 / 允许使用的固定测试凭据（仅在必须登录才能进入应用时提供）以及安全边界（禁止执行的破坏性外部操作）；
+     3. 下方的中性盲测简报。
 
-## Neutral Blind-Test Brief (Sent Verbatim to the Fresh Validator)
+## 中性盲测简报（原样发送给全新验证代理）
 
-> You are a first-time user encountering this product at `<entrypoint>`. You have no documentation and no prior context.
+> 你是一名首次接触 `<entrypoint>` 产品的真实用户，没有任何文档，也没有任何前置上下文。
 >
-> 1. Confirm you have the required surface capability (real browser + screenshots/vision for Web UI, real window + screenshots for desktop, real terminal for CLI). If missing, stop and return `blocked_capability_missing`. Do not inspect source code, git history, docs, or internal DB tables — if you cannot proceed without reading source, return `blocked_source_required`.
-> 2. Explore the entrypoint as a real user. Record your **first-impression understanding**: what do you think this feature/app is for, and what does it expect you to provide or do?
-> 3. Attempt to walk the complete user journey end to end, including edge interactions (empty/invalid input, refresh/reload persistence, error recovery, keyboard navigation, and mobile/desktop responsiveness where applicable).
-> 4. Write a concise **Blind UX & Behavior Report** covering:
->    - **Inferred purpose:** what you believe this feature does (in your own words);
->    - **Journey walked & evidence:** steps taken, real outputs, and sanitized screenshots/logs;
->    - **Confusion & friction log:** every moment where you did not immediately understand what something was for, what input was expected, where to click/type next, or noticed accessibility/layout issues (WCAG/COGA);
->    - **Broken behavior:** crashes, fake states, lost persistence, or dead controls.
+> 1. 先确认你具备所需的交互面能力（Web UI 需真实浏览器与截图/视觉能力，桌面应用需真实窗口与截图能力，CLI 需真实终端）。若缺失，立即停止并返回 `blocked_capability_missing`。严禁查看源代码、git 历史、文档或内部数据库表——若不看源码就无法继续，返回 `blocked_source_required`。
+> 2. 以真实用户身份探索该入口。记录你的**第一印象理解**：你认为这个功能/应用是做什么的？它期待你输入或操作什么？
+> 3. 尝试端到端走通完整用户旅程，并覆盖边界交互（空输入/非法输入、刷新/重载持久化、错误恢复、键盘导航，以及适用时的移动端/桌面端响应式表现）。
+> 4. 撰写一份简洁的**盲测 UX 与行为报告（Blind UX & Behavior Report）**，包含：
+>    - **推断的功能目的：** 用你自己的话描述你认为这个功能是干什么的；
+>    - **实际走过的路径与证据：** 执行步骤、真实输出以及脱敏后的截图/日志；
+>    - **困惑与摩擦日志：** 每一处你没能立刻看懂某个元素有何用途、该输入什么、下一步该点/敲哪里，或发现无障碍/布局问题（WCAG/COGA）的时刻；
+>    - **功能故障：** 崩溃、假状态、持久化丢失或死控件。
 
-## Grading & Mandatory Optimization Rule (Parent Orchestrator)
+## 评分与强制优化规则（父编排器执行）
 
-Compare the blind report against the real spec and `ux-design-principles` (**"never educate the user — design for user habits and mental models"** + W3C WCAG/COGA):
+将盲测报告对照真实 spec 与 `ux-design-principles`（**“绝不教育用户——顺应用户习惯与心智模型”** + W3C WCAG/COGA）进行判定：
 
-- **Purpose mismatch:** If what the blind validator inferred diverges from what the feature is actually supposed to do → **FAIL — must optimize UX/copy/hierarchy**.
-- **Hesitation or unclear affordances:** If the report flags *any* place where the validator wasn't immediately sure what a control does, what input to provide, or what to do next → **FAIL — must optimize UX** (do not wave it away with "users will learn it" or "add docs").
-- **Functional or W3C a11y failure:** Crashes, broken persistence, missing focus/contrast/keyboard path, or layout overflow → **FAIL — must fix**.
+- **目的理解偏差：** 若盲测验证者推断出的用途与该功能实际目标不一致 → **FAIL — 必须优化 UX、文案或信息层级**。
+- **犹豫或交互暗示不明：** 只要报告指出*任何一处*验证者未能立刻明白控件用途、所需输入或下一步操作 → **FAIL — 必须优化 UX**（严禁用“用户习惯就好”或“补份文档”搪塞）。
+- **功能或 W3C 无障碍失败：** 出现崩溃、持久化失效、缺少焦点/对比度/键盘路径或布局溢出 → **FAIL — 必须修复**。
 
-## GitHub Issue Report & Re-Verification
+## GitHub Issue 报告与复测
 
-1. Post the blind test verdict and summary directly to the parent **GitHub Issue** (`gh issue comment <n>`), starting with:
+1. 将盲测结论与摘要直接发布到父 **GitHub Issue**（`gh issue comment <n>`），开头格式为：
    `reviewed by <validator-provider/model> (implementer: <implementer-provider/model>)`
-   followed by inferred purpose vs. actual goal, friction points found, evidence links, and `## Attention`.
-2. After fixing failed items, spawn a **new** fresh validator to re-test (never reuse the previous validator that already learned how the UI works).
-3. Cleanup stops only test processes started for the run and **never deletes proof screenshots/logs**.
+   随后附上推断目的与实际目标的对比、发现的摩擦点、证据链接以及 `## Attention`。
+2. 修复失败项后，必须启动一个**全新的**验证代理重新盲测（绝不复用上次已经“学会怎么用”的验证代理）。
+3. 清理时只停止本次测试启动的进程，**严禁删除作为实证的截图与日志**。
 
 ---
 

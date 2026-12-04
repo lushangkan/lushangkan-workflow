@@ -1,12 +1,12 @@
-# Advanced C4 Architecture Patterns
+# C4 架构进阶模式
 
-This guide covers advanced patterns for documenting complex architectures including microservices, event-driven systems, deployments, and API documentation.
+本指南涵盖复杂系统架构的进阶建模模式，包括微服务、事件驱动系统、生产部署以及 API 架构文档。
 
-## Microservices Architecture
+## 微服务架构
 
-### Single Team Ownership
+### 单团队负责
 
-When one team owns all microservices, model them as **containers** within a single system:
+当同一个团队负责全部微服务时，将它们建模为单个系统内部的**容器**：
 
 ```mermaid
 C4Container
@@ -45,9 +45,9 @@ C4Container
   Rel(orderSvc, shipping, "Ships", "REST")
 ```
 
-### Multi-Team Ownership
+### 多团队负责
 
-When separate teams own microservices, **promote each to a software system**:
+当各个微服务由不同团队独立维护时，**将每个微服务提升为一个软件系统**：
 
 ```mermaid
 C4Context
@@ -78,7 +78,7 @@ C4Context
   Rel(analyticsSystem, orderSystem, "Aggregates data")
 ```
 
-Each team then creates their own Container diagram:
+随后，各团队分别为自己负责的系统绘制容器图：
 
 ```mermaid
 C4Container
@@ -105,11 +105,11 @@ C4Container
   Rel(orderWorker, payment, "Charges", "REST")
 ```
 
-## Event-Driven Architecture
+## 事件驱动架构
 
-### Showing Individual Topics
+### 拆分展示独立的 Topic
 
-Always model message topics/queues as separate containers:
+始终将各个消息 Topic 或队列建模为独立容器：
 
 ```mermaid
 C4Container
@@ -147,9 +147,9 @@ C4Container
   UpdateLayoutConfig($c4ShapeInRow="4")
 ```
 
-### Event Flow with Dynamic Diagram
+### 用动态图展示事件流转
 
-Use Dynamic diagrams to show the sequence of events:
+使用动态图（Dynamic）清晰呈现事件发生的先后顺序：
 
 ```mermaid
 C4Dynamic
@@ -172,7 +172,7 @@ C4Dynamic
   Rel(shippingSvc, paymentComplete, "6. Consumes payment", "Avro")
 ```
 
-### CQRS Pattern
+### CQRS 模式
 
 ```mermaid
 C4Container
@@ -203,9 +203,9 @@ C4Container
   Rel(queryApi, readDb, "Queries", "REST")
 ```
 
-## Deployment Patterns
+## 部署模式
 
-### AWS Production Deployment
+### AWS 生产环境部署
 
 ```mermaid
 C4Deployment
@@ -255,7 +255,7 @@ C4Deployment
   Rel(worker1, primary, "Processes", "JDBC")
 ```
 
-### Kubernetes Deployment
+### Kubernetes 部署
 
 ```mermaid
 C4Deployment
@@ -296,7 +296,7 @@ C4Deployment
   Rel(worker, pg, "Processes", "JDBC")
 ```
 
-### Multi-Region Deployment
+### 多区域部署
 
 ```mermaid
 C4Deployment
@@ -332,9 +332,9 @@ C4Deployment
   Rel(usPrimary, euReplica, "Replicates", "Streaming")
 ```
 
-## API Documentation Patterns
+## API 文档模式
 
-### API Gateway Pattern
+### API 网关模式
 
 ```mermaid
 C4Container
@@ -373,7 +373,7 @@ C4Container
   Rel(gateway, productApi, "Routes /products/*", "HTTP")
 ```
 
-### API Component Detail
+### API 组件细节
 
 ```mermaid
 C4Component
@@ -405,9 +405,9 @@ C4Component
   Rel(publisher, events, "Produces", "Avro")
 ```
 
-## Supplementary Diagram Patterns
+## 补充图表模式
 
-### Authentication Flow (Dynamic)
+### 认证流程（动态图）
 
 ```mermaid
 C4Dynamic
@@ -427,7 +427,7 @@ C4Dynamic
   Rel(api, db, "7. Fetch user data", "SQL")
 ```
 
-### Error Handling Flow
+### 异常处理流程
 
 ```mermaid
 C4Dynamic
@@ -448,11 +448,11 @@ C4Dynamic
   Rel(circuitBreaker, api, "5b. Return fallback or error")
 ```
 
-## Architecture Decision Record Integration
+## 结合架构决策记录（ADR）
 
-Link C4 diagrams to Architecture Decision Records (ADRs):
+将 C4 图表与架构决策记录（ADR）关联起来：
 
-### ADR Reference in Diagrams
+### 在图表中引用 ADR
 
 ```mermaid
 C4Container
@@ -471,9 +471,9 @@ C4Container
   Rel(api, events, "Publishes", "Avro")
 ```
 
-### Directory Structure
+### 目录结构
 
-Organize C4 diagrams with ADRs:
+将 C4 架构图与 ADR 配套组织：
 
 ```
 docs/
@@ -490,9 +490,9 @@ docs/
     └── template.md
 ```
 
-## System Landscape Diagram
+## 系统全景图（System Landscape）
 
-For enterprise-level views showing multiple systems:
+用于展示企业级多系统全景视图：
 
 ```mermaid
 C4Context
@@ -541,12 +541,12 @@ C4Context
   Rel(etl, analytics, "Feeds data")
 ```
 
-## Best Practices Summary
+## 最佳实践总结
 
-1. **Choose abstraction based on ownership**: Single team = containers, Multi-team = systems
-2. **Show individual message topics**: Not a single "Kafka" or "RabbitMQ" box
-3. **Use deployment diagrams for infrastructure**: Keep container diagrams logical
-4. **Create dynamic diagrams for complex flows**: Authentication, payment, error handling
-5. **Link to ADRs**: Document why decisions were made
-6. **Use system landscape for enterprise views**: Show all systems and their relationships
-7. **Keep diagrams focused**: One concern per diagram, split when complex
+1. **按所有权确定抽象层级**：单团队负责按容器建模，多团队负责按系统建模
+2. **拆分展示各个消息 Topic**：不要画成单个 "Kafka" 或 "RabbitMQ" 黑盒
+3. **基础设施交由部署图表达**：保持容器图的逻辑纯粹性
+4. **复杂流程用动态图表达**：如认证、支付、熔断与错误处理链路
+5. **关联 ADR 文档**：记录做出架构取舍背后的原因
+6. **企业级全局视角使用系统全景图**：统一呈现所有系统及其交互关系
+7. **保持单图聚焦**：每张图只解决一个关注点，复杂度上升时及时拆分

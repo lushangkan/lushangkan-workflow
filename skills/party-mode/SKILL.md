@@ -1,7 +1,7 @@
 ---
 name: party-mode
-description: "Shortcut to launch a multi-role, multi-model roundtable (UI/UX, Architect, Anti-Consensus Challenger, Pragmatist) directly."
+description: "快捷入口：直接拉起多角色、多模型圆桌（UI/UX 设计师、系统架构师、反共识挑战者、务实派）。"
 disable-model-invocation: true
 ---
 
-Read and follow [`../meeting-with-agent/party-mode.md`](../meeting-with-agent/party-mode.md) to run a multi-role, multi-model roundtable on the user's topic.
+读取并遵循 [`../meeting-with-agent/party-mode.md`](../meeting-with-agent/party-mode.md)，围绕用户的议题直接拉起一场多角色、多模型圆桌讨论。

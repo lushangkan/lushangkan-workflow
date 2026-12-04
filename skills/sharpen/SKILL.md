@@ -1,19 +1,19 @@
 ---
 name: sharpen
-description: "Make a task deeper (expert-grade), not bigger, then rewrite the prompt. Zero always-on context load; invoke explicitly with /sharpen."
+description: "把任务做得更深（达到领域专家水准），而不是把范围拉大，随后重写提示词。零常驻上下文占用；仅通过 /sharpen 显式调用。"
 disable-model-invocation: true
 ---
 
-# Sharpen
+# 任务加深（Sharpen）
 
-Deepen the user's task without expanding its scope. Before rewriting the prompt, answer four concrete questions:
+在不扩大任务范围的前提下，把用户的任务加深到专家水准。重写提示词之前，先回答四个具体问题：
 
-1. What would a top specialist in this field do here that the current prompt did not ask for?
-2. What is the rawest primary material they would start from (instead of pre-digested summaries)?
-3. Which specific methods, standards, or tools would they apply?
-4. What independent evidence — other than you or me agreeing — would prove the result is right?
+1. 该领域的顶尖专家拿到这个任务，会做哪些当前提示词根本没提的事？
+2. 他们会从哪份最原始的一手材料入手（而不是嚼别人消化过的二手摘要）？
+3. 他们具体会动用哪些方法、行业标准或专业工具？
+4. 除了“你我都觉得不错”之外，什么独立证据能证明结果真的对了？
 
-Then rewrite the prompt to ask for exactly that. Instruct the executing agent to prototype any choice an experiment can settle and recommend based on observed evidence, while leaving product or preference calls for the user.
+随后按这四个答案重写提示词，精准提出对应要求。明确指示执行代理：凡是能通过小实验定夺的选择，先做原型并基于观测到的实证给出推荐；只把产品方向或主观偏好类的拍板留给用户。
 
 ---
 

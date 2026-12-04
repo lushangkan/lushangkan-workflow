@@ -1,16 +1,16 @@
-# Arena Sub-Mode (Multi-Model Bakeoff & Graft)
+# 多模型竞技子模式（Arena：Bakeoff & Graft）
 
-Load inside `/meeting-with-agent` only when the problem is well-defined, carries high structural stakes, and admits 2–3 competing design shapes whose trade-offs are better judged on concrete outputs than abstract talk.
+仅在 `/meeting-with-agent` 中按需加载：当问题定义已足够清晰、结构风险较高，且存在 2–3 种竞争性的设计形态，凭具体产出比空口讨论更能判断优劣时使用。
 
-## Process
+## 执行流程
 
-1. **Frame:** Define the exact artifact every candidate must produce and write a 3–5 criterion grading rubric. Hold the rubric back from candidates.
-2. **Fan out (2–3 distinct providers):** Consult `model-routing` (e.g., Gemini + OpenAI + optional Claude only if stakes justify Claude token cost). Give every candidate the **exact same prompt** and its own isolated output path/worktree. Ask each for the artifact plus a brief rationale of rejected alternatives.
-3. **Cross-judge:** Score each candidate criterion-by-criterion against the rubric. When stakes are high, spawn one read-only judge from a vendor distinct from the orchestrator, seeing outputs by sanitized labels only (`Candidate A/B/C`, no model names).
-4. **Pick a base & graft:** Choose the base with the cleanest boundaries and lowest maintenance load. Cherry-pick at most 1–2 standout ideas from losing candidates and fold them coherently into the base (do not mechanically Frankenstein them).
-   - If candidates converge on one shape → strong consensus, adopt without grafting.
-   - If candidates wildly diverge → the prompt was under-specified; sharpen and re-frame instead of averaging.
-5. **Present:** Show the winning base, why it won, each grafted element and its source, and what was rejected.
+1. **定题与评分表：** 明确每个候选模型必须产出的精确交付物，并拟定一份包含 3–5 条标准的评分细则（rubric）。评分细则对各候选模型保密。
+2. **并行派发（2–3 个不同提供商）：** 查阅 `model-routing` 选定模型（例如 Gemini + OpenAI，仅当风险足够高、值得消耗 Claude token 时再加 Claude）。向所有候选模型发送**完全相同的提示词**，并各自隔离输出路径或 worktree。要求每个候选模型交付产物的同时，简述其否决了哪些替代方案。
+3. **交叉评审：** 按评分细则逐项给各候选方案打分。当决策风险较高时，额外派发一个与编排器不同厂商的只读评审代理，且仅向其展示脱敏标签（`Candidate A/B/C`，隐去模型名称）。
+4. **选定底座并嫁接：** 挑选边界最清晰、长期维护成本最低的方案作为底座。从落选方案中最多精选 1–2 个亮眼思路，自然融入底座（严禁机械拼凑成“缝合怪”）。
+   - 若各候选方案趋同为同一种形态 → 说明共识极强，直接采用，无需嫁接。
+   - 若各候选方案严重发散 → 说明题目约束不足，应先收紧需求并重新定题，而非折中取平均。
+5. **呈现结果：** 展示胜出底座及其理由、每个嫁接元素及其来源，以及被淘汰的方案。
 
 ---
 

@@ -1,35 +1,35 @@
-# C4 Mermaid Diagram Syntax Reference
+# C4 Mermaid 图表语法参考
 
-Complete syntax reference for Mermaid C4 diagrams. Compatible with PlantUML C4 syntax.
+Mermaid C4 图表的完整语法参考，兼容 PlantUML C4 语法。
 
-## Table of Contents
+## 目录
 
-1. [Diagram Types](#diagram-types)
-2. [System Context Elements](#system-context-elements)
-3. [Container Elements](#container-elements)
-4. [Component Elements](#component-elements)
-5. [Deployment Elements](#deployment-elements)
-6. [Relationship Types](#relationship-types)
-7. [Boundaries](#boundaries)
-8. [Styling](#styling)
-9. [Layout Configuration](#layout-configuration)
-10. [Parameter Syntax](#parameter-syntax)
-11. [Complete Examples](#complete-examples)
-12. [Mermaid Limitations](#mermaid-limitations)
+1. [图表类型](#图表类型)
+2. [系统上下文元素](#系统上下文元素)
+3. [容器元素](#容器元素)
+4. [组件元素](#组件元素)
+5. [部署元素](#部署元素)
+6. [关系类型](#关系类型)
+7. [边界](#边界)
+8. [样式](#样式)
+9. [布局配置](#布局配置)
+10. [参数语法](#参数语法)
+11. [完整示例](#完整示例)
+12. [Mermaid 局限性](#mermaid-局限性)
 
-## Diagram Types
+## 图表类型
 
-Start each diagram with the appropriate type declaration:
+每张图表开头都需声明对应的图表类型：
 
-| Type | Declaration | Purpose |
-|------|-------------|---------|
-| System Context | `C4Context` | Shows system in context with users and external systems |
-| Container | `C4Container` | Shows high-level technical building blocks |
-| Component | `C4Component` | Shows internal components within a container |
-| Dynamic | `C4Dynamic` | Shows request flows with numbered sequence |
-| Deployment | `C4Deployment` | Shows infrastructure and deployment nodes |
+| 类型 | 声明关键字 | 用途 |
+|------|------------|------|
+| 系统上下文 | `C4Context` | 展示系统与用户及外部系统之间的上下文关系 |
+| 容器 | `C4Container` | 展示高层技术构建块（应用、服务、数据存储等） |
+| 组件 | `C4Component` | 展示单个容器内部的组件结构 |
+| 动态 | `C4Dynamic` | 用编号顺序展示请求流转过程 |
+| 部署 | `C4Deployment` | 展示基础设施与部署节点拓扑 |
 
-## System Context Elements
+## 系统上下文元素
 
 ### Person
 ```
@@ -47,7 +47,7 @@ SystemQueue(alias, label, ?descr)   # Message queue
 SystemQueue_Ext(alias, label, ?descr)
 ```
 
-## Container Elements
+## 容器元素
 
 ### Container
 ```
@@ -59,7 +59,7 @@ ContainerQueue(alias, label, ?techn, ?descr)
 ContainerQueue_Ext(alias, label, ?techn, ?descr)
 ```
 
-## Component Elements
+## 组件元素
 
 ### Component
 ```
@@ -71,7 +71,7 @@ ComponentQueue(alias, label, ?techn, ?descr)
 ComponentQueue_Ext(alias, label, ?techn, ?descr)
 ```
 
-## Deployment Elements
+## 部署元素
 
 ### Deployment Node
 ```
@@ -81,7 +81,7 @@ Node_L(alias, label, ?type, ?descr) { ... }    # Left-aligned
 Node_R(alias, label, ?type, ?descr) { ... }    # Right-aligned
 ```
 
-Deployment nodes can be nested:
+部署节点支持嵌套：
 ```mermaid
 C4Deployment
   title Nested Deployment Nodes
@@ -93,22 +93,22 @@ C4Deployment
   }
 ```
 
-## Relationship Types
+## 关系类型
 
-### Basic Relationships
+### 基础关系
 ```
 Rel(from, to, label)
 Rel(from, to, label, ?techn)
 Rel(from, to, label, ?techn, ?descr)
 ```
 
-### Bidirectional
+### 双向关系
 ```
 BiRel(from, to, label)
 BiRel(from, to, label, ?techn)
 ```
 
-### Directional Hints
+### 方向提示
 ```
 Rel_U(from, to, label)    # Upward
 Rel_Up(from, to, label)   # Upward (alias)
@@ -121,68 +121,68 @@ Rel_Right(from, to, label)# Rightward (alias)
 Rel_Back(from, to, label) # Reverse direction
 ```
 
-### Dynamic Diagram Relationships
+### 动态图关系
 ```
 RelIndex(index, from, to, label)
 ```
-Note: Index parameter is ignored; sequence determined by statement order.
+注意：`index` 参数会被忽略，实际序号由语句的声明顺序决定。
 
-## Boundaries
+## 边界
 
-### Enterprise Boundary
+### 企业边界（Enterprise Boundary）
 ```
 Enterprise_Boundary(alias, label) {
   # Systems and people go here
 }
 ```
 
-### System Boundary
+### 系统边界（System Boundary）
 ```
 System_Boundary(alias, label) {
   # Containers go here
 }
 ```
 
-### Container Boundary
+### 容器边界（Container Boundary）
 ```
 Container_Boundary(alias, label) {
   # Components go here
 }
 ```
 
-### Generic Boundary
+### 通用边界（Generic Boundary）
 ```
 Boundary(alias, label, ?type) {
   # Elements go here
 }
 ```
 
-## Styling
+## 样式
 
-### Update Element Style
+### 更新元素样式
 ```
 UpdateElementStyle(elementAlias, $bgColor, $fontColor, $borderColor, $shadowing, $shape)
 ```
 
-Available parameters (all optional, use `$name=value` syntax):
-- `$bgColor` - Background color
-- `$fontColor` - Text color
-- `$borderColor` - Border color
-- `$shadowing` - Enable/disable shadow
-- `$shape` - Element shape
+可用参数（全部可选，采用 `$name=value` 命名传参）：
+- `$bgColor` —— 背景色
+- `$fontColor` —— 文本颜色
+- `$borderColor` —— 边框颜色
+- `$shadowing` —— 启用/禁用阴影
+- `$shape` —— 元素形状
 
-### Update Relationship Style
+### 更新关系样式
 ```
 UpdateRelStyle(from, to, $textColor, $lineColor, $offsetX, $offsetY)
 ```
 
-Available parameters:
-- `$textColor` - Label text color
-- `$lineColor` - Line color
-- `$offsetX` - Horizontal label offset (pixels)
-- `$offsetY` - Vertical label offset (pixels)
+可用参数：
+- `$textColor` —— 标签文字颜色
+- `$lineColor` —— 连线颜色
+- `$offsetX` —— 标签水平偏移量（像素）
+- `$offsetY` —— 标签垂直偏移量（像素）
 
-**Tip:** Use `$offsetX` and `$offsetY` to fix overlapping relationship labels:
+**提示**：使用 `$offsetX` 和 `$offsetY` 解决关系标签相互重叠的问题：
 ```mermaid
 C4Context
   Person(user, "User")
@@ -192,16 +192,16 @@ C4Context
   UpdateRelStyle(user, api, $offsetY="-20")
 ```
 
-## Layout Configuration
+## 布局配置
 
 ```
 UpdateLayoutConfig($c4ShapeInRow, $c4BoundaryInRow)
 ```
 
-- `$c4ShapeInRow` - Number of shapes per row (default: 4)
-- `$c4BoundaryInRow` - Number of boundaries per row (default: 2)
+- `$c4ShapeInRow` —— 每行显示的元素数量（默认：4）
+- `$c4BoundaryInRow` —— 每行显示的边界数量（默认：2）
 
-**Example - Reduce crowding:**
+**示例 —— 降低布局拥挤度：**
 ```mermaid
 C4Context
   title Less Crowded Layout
@@ -213,24 +213,24 @@ C4Context
   System(sys2, "System 2")
 ```
 
-## Parameter Syntax
+## 参数语法
 
-Two ways to pass optional parameters:
+可选参数有两种传递方式：
 
-### Positional (in order)
+### 位置参数（按声明顺序）
 ```
 Rel(customerA, bankA, "Uses", "HTTPS")
 UpdateRelStyle(customerA, bankA, "red", "blue", "-40", "60")
 ```
 
-### Named (with $ prefix, any order)
+### 命名参数（带 `$` 前缀，顺序任意）
 ```
 UpdateRelStyle(customerA, bankA, $offsetX="-40", $offsetY="60", $lineColor="blue")
 ```
 
-## Complete Examples
+## 完整示例
 
-### C4Context Example
+### C4Context 示例
 ```mermaid
 C4Context
   title System Context diagram for Internet Banking System
@@ -253,7 +253,7 @@ C4Context
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
-### C4Container Example
+### C4Container 示例
 ```mermaid
 C4Container
   title Container diagram for Internet Banking System
@@ -278,7 +278,7 @@ C4Container
   Rel(api, email, "Sends emails", "SMTP")
 ```
 
-### C4Component Example
+### C4Component 示例
 ```mermaid
 C4Component
   title Component diagram for API Application
@@ -302,7 +302,7 @@ C4Component
   Rel(facade, mainframe, "Uses", "XML/HTTPS")
 ```
 
-### C4Dynamic Example
+### C4Dynamic 示例
 ```mermaid
 C4Dynamic
   title Dynamic diagram - User Sign In Flow
@@ -320,7 +320,7 @@ C4Dynamic
   Rel(security, db, "3. Query user", "JDBC")
 ```
 
-### C4Deployment Example
+### C4Deployment 示例
 ```mermaid
 C4Deployment
   title Deployment Diagram - Production
@@ -347,7 +347,7 @@ C4Deployment
   Rel(api, db, "Reads/writes", "JDBC")
 ```
 
-### E-commerce Microservices Example
+### 电商微服务示例
 ```mermaid
 C4Container
   title E-commerce Platform - Container Diagram
@@ -393,7 +393,7 @@ C4Container
   UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
 ```
 
-### Event-Driven Architecture Example
+### 事件驱动架构示例
 ```mermaid
 C4Container
   title Event-Driven Order Processing
@@ -420,7 +420,7 @@ C4Container
   UpdateLayoutConfig($c4ShapeInRow="4")
 ```
 
-### AWS Deployment Example
+### AWS 部署示例
 ```mermaid
 C4Deployment
   title Production Deployment - AWS
@@ -456,37 +456,37 @@ C4Deployment
   Rel(api2, replica, "Reads from", "JDBC")
 ```
 
-## Mermaid Limitations
+## Mermaid 局限性
 
-The following PlantUML C4 features are not yet supported in Mermaid:
+以下 PlantUML C4 特性目前在 Mermaid 中尚未支持：
 
-### Unsupported Features
-- `sprite` - Custom icons
-- `tags` - Element tagging
-- `link` - Clickable links
-- `Legend` - Auto-generated legends
-- `AddElementTag` / `AddRelTag` - Tag styling
-- `RoundedBoxShape` / `EightSidedShape` - Custom shapes
-- `DashedLine` / `DottedLine` / `BoldLine` - Line styles
-- Layout directives (`Lay_U`, `Lay_D`, `Lay_L`, `Lay_R`)
+### 不支持的特性
+- `sprite` —— 自定义图标
+- `tags` —— 元素标签分组
+- `link` —— 可点击链接
+- `Legend` —— 自动生成图例
+- `AddElementTag` / `AddRelTag` —— 按标签定制样式
+- `RoundedBoxShape` / `EightSidedShape` —— 自定义形状
+- `DashedLine` / `DottedLine` / `BoldLine` —— 自定义线型
+- 布局指令（`Lay_U`、`Lay_D`、`Lay_L`、`Lay_R`）
 
-### Workarounds
+### 变通方案
 
-**Layout Control:**
-Use `UpdateLayoutConfig` to control shape positioning instead of layout directives.
+**布局控制**：
+使用 `UpdateLayoutConfig` 控制每行元素与边界数，替代布局方向指令。
 
-**Overlapping Labels:**
-Use `UpdateRelStyle` with `$offsetX` and `$offsetY` to move relationship labels.
+**标签重叠**：
+使用 `UpdateRelStyle` 配合 `$offsetX` 与 `$offsetY` 手动微调关系标签位置。
 
-**Complex Diagrams:**
-Keep diagrams under 15 elements. Split complex architectures into multiple focused diagrams.
+**复杂图表**：
+将单图元素控制在 15 个以内，复杂架构拆分为多张聚焦图表。
 
-**Element Ordering:**
-Elements appear in the order they are defined. Reorder statements to adjust layout.
+**元素排序**：
+元素会按定义顺序排列，可通过调整语句顺序来优化排布效果。
 
-### Alternative Tools
+### 替代工具
 
-For features Mermaid doesn't support, consider:
-- **Structurizr DSL** - Full C4 support with model-based generation
-- **C4-PlantUML** - More mature C4 implementation
-- **IcePanel** - Visual C4 diagram editor
+如需使用 Mermaid 尚不支持的高级特性，可考虑：
+- **Structurizr DSL** —— 完整支持 C4 模型，并支持基于统一模型自动生成多张视图
+- **C4-PlantUML** —— 更成熟的 C4 语法实现
+- **IcePanel** —— 可视化 C4 架构图编辑器

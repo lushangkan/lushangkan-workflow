@@ -1,20 +1,20 @@
 ---
 name: why
-description: "Answer 'why was X designed this way?', 'why did we pick Y?', or regression/threshold rationale strictly from historical records (docs/adr/, git commits, PRs, and Hindsight memory) — distinguishing recorded facts from inferences."
+description: "严格基于历史记录（docs/adr/、git commits、PR 与 Hindsight 记忆）回答“X 当初为什么这么设计？”、“为什么选了 Y？”或某条回归/阈值的来龙去脉——严格区分有据可查的事实与推断。"
 disable-model-invocation: true
 ---
 
-# Why
+# 追根溯源（Why）
 
-Answer **from the record, never by guessing from current code alone**.
+**一切回答必须源自历史记录，绝不单凭现状代码瞎猜。**
 
-1. Inspect historical sources in order:
-   - `docs/adr/` and `CONTEXT.md` (including condensed discussion notes recorded in ADRs);
-   - `git log -S` / `git log -L` / commit messages and linked PR discussions (`gh pr view` / `gh issue view`);
-   - Hindsight memory (`hindsight_search_pages`, and `hindsight_reflect` if pages are too shallow) when MCP tools are available. Credit hits visibly with `🧠 From Hindsight memory`.
-2. Strictly separate **recorded author rationale** (quote or cite commit SHA / ADR / PR) from **your own inference** (label explicitly as `[推断]` / `[Inference]`).
-3. If the record does not answer why, say so plainly instead of inventing a plausible story.
-4. If Hindsight returns a stale claim contradicted by current code or a newer ADR, call `hindsight_ingest_document(title="Correction: <topic>", ...)` to fix the record.
+1. 按顺序核查历史资料：
+   - `docs/adr/` 与 `CONTEXT.md`（包括 ADR 中沉淀的讨论要点摘要）；
+   - `git log -S` / `git log -L`、commit message 以及关联的 PR / Issue 讨论（`gh pr view` / `gh issue view`）；
+   - 若环境中可用 Hindsight MCP 工具，查询 Hindsight 记忆（先用 `hindsight_search_pages`，若页面信息太浅再用 `hindsight_reflect`）。命中时以 `🧠 From Hindsight memory` 显式标明出处。
+2. 严格区分**作者记录在案的真实理由**（直接引用或注明 commit SHA / ADR / PR）与**你自己的推断**（必须显式标注 `[推断]` / `[Inference]`）。
+3. 若所有历史记录都查不到原因，直接坦白说“查无记录”，绝不编造看似合理的“事后故事”。
+4. 若 Hindsight 返回的记忆已被当前代码或更新的 ADR 推翻，立即调用 `hindsight_ingest_document(title="Correction: <topic>", ...)` 修正记忆。
 
 ---
 

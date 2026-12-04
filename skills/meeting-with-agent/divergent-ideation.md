@@ -1,32 +1,32 @@
-# Divergent Ideation Sub-Mode (`adhd`)
+# 发散构思子模式（`adhd`）
 
-Break premature convergence past the first three obvious textbook answers. **Default OFF** — run only when the user explicitly requests "ADHD mode / 发散一下 / 探索更多可能", or after proposing once on an open-ended, high-stakes decision (noting the ~4–8 subagent call cost) and receiving user approval.
+打破过早收敛，越过前三个显而易见的教科书式答案。**默认关闭**——仅在用户明确要求“ADHD mode / 发散一下 / 探索更多可能”时启用；或在面对开放式、高风险决策时先提议一次（说明约需 4–8 次子代理调用成本），获用户同意后再运行。
 
-*(Scope boundary: use this sub-mode to widen **concepts and angles**; use [arena.md](./arena.md) when the task is clear and you want different models to produce competing concrete designs/code.)*
+*（适用边界：本子模式用于拓宽**概念与视角**；若任务本身已清晰、只是想让不同模型各自拿出竞争性的具体设计或代码，请改用 [arena.md](./arena.md)。）*
 
-## Phase 1 — Diverge (Strict Mechanical Isolation, No Critic)
+## 阶段一 — 发散（严格机械隔离，禁用评判）
 
-1. **Scale to stakes:** Naming or small design = `3 frames × 4 ideas`; major product/architecture fork = `5 frames × 6 ideas`. Stop early if new candidates repeat existing shapes.
-2. **Pick distinct cognitive frames** (for engineering: 3–4 engineering/constraint frames + 1 wild frame; vary picks across sessions):
-   - *Engineering/Constraint:* **hardware engineer** (latency/memory/physics), **3am on-call** (zero-page maintainability), **competitor trying to break it** (exploit then invert), **remove the load-bearing assumption** (what if the DB/framework/network vanished?), **inversion** (guarantee failure, then negate), **$0 budget / 1 hour** (crude load-bearing core), **regulator** (provable/auditable), **logistics** (queues/batching/hub-and-spoke).
-   - *Wild/Cross-domain:* **10-year-old** (naive, convention-free), **game design** (loops/friction/save-states), **speedrunner** (legal skips/shortcuts), **biology** (immune/evolution/signaling), **ant colony** (emergent local rules), **markets** (auctions/clearing houses).
-3. **Dispatch in parallel — never simulate sequentially in one context.** Spawn one fresh isolated subagent per frame (consult `model-routing`; `quick-explore` / DeepSeek or Gemini keeps cost low). Each subagent sees ONLY the problem, user context, its single frame prompt, and this instruction:
+1. **按风险定规模：** 命名或小型设计 = `3 frames × 4 ideas`；重大产品或架构分叉 = `5 frames × 6 ideas`。若新产出的想法开始重复已有形态，提前停止。
+2. **挑选差异化的认知视角**（工程类问题选 3–4 个工程/约束视角 + 1 个跨界狂野视角，且跨会话轮换组合）：
+   - *工程 / 约束视角：* **硬件工程师**（延迟/内存/物理极限）、**凌晨三点值班运维**（零告警可维护性）、**试图攻破它的竞争对手**（先找漏洞再反转加固）、**抽掉承重假设**（假如数据库/框架/网络突然消失会怎样？）、**逆向思维**（先保证它必然失败，再逐条取反）、**0 预算 / 1 小时极限**（粗糙但能承重的核心）、**监管审计官**（可证明、可审计）、**物流调度**（队列/批处理/轴辐结构）。
+   - *跨界 / 狂野视角：* **十岁小孩**（天真、不受行业惯例束缚）、**游戏设计**（循环/阻力/存档机制）、**速通玩家（speedrunner）**（合法跳关与捷径）、**生物学**（免疫/演化/信号传导）、**蚁群系统**（局部规则涌现全局秩序）、**市场机制**（拍卖/清算所）。
+3. **必须并行派发——严禁在单一上下文中串行模拟。** 为每个视角启动一个全新、隔离的子代理（查阅 `model-routing`，优先选 `quick-explore` / DeepSeek 或 Gemini 控制成本）。每个子代理只能看到问题描述、用户上下文、自己所属的单一视角提示词，以及以下指令：
    > You are in DIVERGENT mode (generator only, no evaluation or ranking). Generate N short distinct ideas under this frame. The first three obvious answers everyone would give are banned — push past them into the awkward middle. Output a JSON array `[{"text":"...","rationale":"..."}]` only.
 
-## Phase 2 — Focus, Trap-Prune & Converge (Critic ON)
+## 阶段二 — 聚焦、排雷与收敛（开启评判）
 
-After all parallel branches return:
+待所有并行分支返回后：
 
-1. **Score & flag traps:** Rate ideas on Novelty (0.35), Viability (0.40), Fit (0.25). Explicitly flag **attractive traps** (hidden cost, false economy, will not scale, premature abstraction) with a one-line reason.
-2. **Cluster by underlying angle** (not surface keywords) into 3–5 clusters.
-3. **Force convergence (never dump 20 raw ideas onto the user):** Select a **2–4 idea shortlist**, mark the best non-obvious viable pick with `★`, and deepen the top 2–3 with three fixed fields:
-   - **How it works** (4–6 concise sentences);
-   - **Load-bearing risk** (the single thing most likely to break it);
-   - **First concrete step** (an immediate runnable experiment or action).
+1. **评分与排雷：** 按新颖度（Novelty，0.35）、可行性（Viability，0.40）、契合度（Fit，0.25）打分。明确标出**诱人陷阱**（隐性成本、伪省钱、不可扩展、过早抽象），并给每个陷阱附一句理由。
+2. **按底层视角聚类**（而非表面关键词），归入 3–5 个簇。
+3. **强制收敛（绝不把 20 条原始点子直接倾倒给用户）：** 精选出 **2–4 个候选方向**，用 `★` 标出最佳的“非显而易见且可行”方案，并对前 2–3 个方向按以下三个固定字段展开深化：
+   - **运作方式（How it works）：** 4–6 句精炼说明；
+   - **承重风险（Load-bearing risk）：** 最可能把它击穿的那一个核心风险；
+   - **首个具体动作（First concrete step）：** 立即可执行的实验或行动。
 
-## Output Shape (Aligned with `attention-control`)
+## 输出形态（对齐 `attention-control`）
 
-Lead with the **2–4 shortlisted directions + Trap list + 1 Provocation question**; place the compact clustered wide set below as collapsible/reference detail so the user never hits a wall of options.
+开头直接给出 **2–4 个精选方向 + 陷阱清单 + 1 个挑衅式追问**；将紧凑的聚类全集放在下方作为可折叠/参考附录，避免用户一上来撞上选项墙。
 
 ---
 

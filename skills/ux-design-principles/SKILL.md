@@ -1,41 +1,41 @@
 ---
 name: ux-design-principles
-description: "Core UX design discipline applied from the very start of designing, discussing, prototyping, implementing, or reviewing any user-facing surface (Web UI, desktop app, CLI, or public API/SDK). Enforces zero-user-education UX aligned with mental models, W3C accessibility (WCAG + COGA), experience-first tradeoffs, and 2-round prototype convergence into DESIGN.md."
+description: "核心 UX 设计准则，在设计、讨论、原型制作、实现或评审任何面向用户的交互面（Web UI、桌面应用、CLI 或公开 API/SDK）时从零起点生效。强制落实顺应心智模型的零用户教育 UX、W3C 无障碍标准（WCAG + COGA）、体验优先权衡以及两轮原型收敛锁定 DESIGN.md。"
 ---
 
-# UX Design Principles
+# UX 设计准则（UX Design Principles）
 
-Apply from **the very beginning of UX design** (meeting, spec, prototype, implementation) — never defer usability or accessibility to post-build QA.
+从 **UX 设计最起点**（讨论、spec、原型、实现）就全程生效——绝不把可用性或无障碍拖到上线前 QA 再补救。
 
-## 1. Never Educate the User — Match Their Mental Model
+## 1. 绝不教育用户——顺应用户心智模型
 
-- Design controls, labels, layout hierarchy, and defaults so a first-time user immediately recognizes **what this feature is for**, **what input is expected**, and **what happens next** without reading a manual, tooltip essay, or onboarding tour.
-- Speak the user's domain language, never backend jargon (e.g. "Notifications", not "Webhook Config").
-- Make interactive elements look interactive, state transitions obvious, and error messages diagnostic + actionable (what failed, why, and the immediate next action).
-- If a user or zero-hint black-box tester hesitates over what a screen does or what to provide, treat it as a **design defect to fix**, not a documentation gap.
+- 设计控件、文案、信息层级与默认值时，让首次上手的用户无需读手册、无需看长篇 tooltip、无需新手引导教程，就能一眼明白**这个功能是干什么的**、**需要我输入什么**以及**点下去会发生什么**。
+- 讲用户的业务语言，不讲后端行话（例如写“消息通知”，而不是“Webhook 配置”）。
+- 让可交互元素看上去就可交互、状态切换清晰可见，错误信息必须兼具诊断性与可操作性（出了什么错、为什么、下一步该点或改哪里）。
+- 只要真实用户或零提示黑盒测试者对某个界面的用途或输入产生犹豫，一律视为**必须修复的设计缺陷**，绝不归咎为“文档没写清”。
 
-## 2. W3C Accessibility Baseline (WCAG + W3C COGA)
+## 2. W3C 无障碍底线（WCAG + W3C COGA）
 
-Every UI and user-facing flow must meet W3C accessibility standards from day one:
+所有 UI 与面向用户的流程从第一天起必须达到 W3C 无障碍基线：
 
-- **Perceivable & readable (WCAG AA+):** verified text/control contrast in both light and dark modes; never rely on color alone to convey status; readable type scale and line length; zero unintentional horizontal overflow across desktop and mobile viewports.
-- **Operable by keyboard & assistive tech:** native semantic HTML elements first; complete keyboard navigation; visible focus states; dialogs carry accessible names, trap focus, close on `Escape`, and restore focus; touch targets remain comfortably clickable; respect `prefers-reduced-motion`.
-- **Cognitively accessible (W3C COGA):** clear visual hierarchy; primary action unmistakable; zero essential controls hidden behind hover; predictable navigation and consistent terminology; explicit feedback for populated, empty, loading, disabled, and error states.
+- **可感知且易读（WCAG AA+）：** 浅色与深色模式下均经过核验的文本与控件对比度；绝不单靠颜色传递状态；合理的字阶与行长；桌面端与移动端视口均无意外横向溢出。
+- **键盘与辅助技术可操作：** 优先使用原生语义化 HTML 元素；完整的键盘导航路径；清晰可见的焦点态；弹窗具备无障碍名称、捕获焦点、支持 `Escape` 关闭并在关闭后恢复焦点；触控/点击热区舒适易点；尊重 `prefers-reduced-motion`。
+- **认知无障碍（W3C COGA）：** 视觉层级分明；主操作一眼可辨；核心控件绝不藏在 hover 后面；导航可预期、术语前后一致；有数据、空状态、加载中、禁用态与错误态均提供明确反馈。
 
-## 3. Experience First (Borrowed from `pstack` `principle-experience-first`)
+## 3. 体验优先（借鉴 `pstack` `principle-experience-first`）
 
-- When implementation convenience conflicts with user experience, choose user experience.
-- Treat **every consumer as a user**: end users for UI, operators for CLI, developers for public APIs/SDKs, and future maintainers for internal abstractions.
-- Ship fewer polished, coherent workflows over many rough controls.
+- 当实现便利性与用户体验冲突时，选择用户体验。
+- **把每类消费者都当成用户：** UI 的终端用户、CLI 的运维与操作者、公开 API/SDK 的开发者，以及未来维护内部抽象的工程师。
+- 宁可交付更少但打磨到位、连贯顺手的工作流，也不要堆砌一堆粗糙的控件。
 
-## 4. Style-First Prototyping Before UI Architecture (Borrowed from BMAD + GSD Sketch)
+## 4. 先定风格原型，再锁 UI 架构（借鉴 BMAD + GSD Sketch）
 
-For new UI projects or major visual surfaces, settle UX and visual direction **before** locking system architecture:
+对于全新 UI 项目或重大视觉交互面，**先敲定 UX 与视觉方向，再锁定系统架构**：
 
-1. **Round 1 (Diverge):** Run `/prototype` (composing installed `design-artifact` and `html-prototype`) to compare 2–4 distinct visual personalities behind a single switcher with real domain copy, light/dark toggle, and WCAG contrast badges. Support cherry-picking across variants.
-2. **Round 2 (Converge):** Refine 2–4 load-bearing screens with a live state switcher (**Populated / Empty / Loading / Error / Light & Dark** + desktop/mobile viewports).
-3. **Lock `DESIGN.md`:** Capture final visual tokens (colors, typography, radii, spacing, component rules) in `DESIGN.md` YAML frontmatter + prose, and interaction states in `EXPERIENCE.md` or the spec. **The written contract overrides throwaway mockups** during implementation.
-4. **UI migrations:** When pixel-level equivalence with an existing UI is required, freeze a screenshot baseline first and verify via image diff without weakening the baseline.
+1. **第一轮（发散）：** 运行 `/prototype`（组合已安装的 `design-artifact` 与 `html-prototype`），在一个单页切换器内横向对比 2–4 套截然不同的视觉风格，内嵌真实业务文案、深浅色切换及 WCAG 对比度徽标，并支持跨方案自由挑拣元素。
+2. **第二轮（收敛）：** 聚焦打磨 2–4 个核心承重页面，并配备实时状态切换器（**有数据 / 空状态 / 加载中 / 错误态 / 浅色与深色** + 桌面/移动视口）。
+3. **锁定 `DESIGN.md`：** 将最终敲定的视觉 token（色板、排版、圆角、间距、组件规范）写入 `DESIGN.md` 的 YAML frontmatter 与正文，并将交互状态沉淀到 `EXPERIENCE.md` 或 spec。**进入实现阶段后，书面契约优先于一次性原型草图。**
+4. **UI 迁移场景：** 若要求与既有 UI 保持像素级一致，必须先冻结截图基线，并通过图像 diff 验收，严禁放宽或篡改基线。
 
 ---
 
