@@ -32,7 +32,7 @@ disable-model-invocation: true
 
 | 子模式 | 触发条件 | 参考文件 |
 |---|---|---|
-| **多角色多模型圆桌** | 用户要求 `/party-mode`、开圆桌，或需要多角色交锋（UI/UX、架构师、反共识挑战者、务实派分别绑定不同模型） | [party-mode.md](./party-mode.md) |
+| **多角色多模型圆桌** | 用户要求 `/party-mode`、开圆桌，或需要多角色交锋（内置 BMAD 全 33 位角色 System Prompt 与 8 套房间，启动时必须载入人设并按 `model-routing` 绑不同模型） | [party-mode.md](./party-mode.md)、[party-personas.md](./party-personas.md) |
 | **发散构思（`adhd`）** | 默认关闭。用户明确要求“ADHD mode / 发散一下 / 探索更多可能”，或面对多条可行路径的开放式高风险决策（先附成本说明提议一次，获同意后再运行） | [divergent-ideation.md](./divergent-ideation.md) |
 | **多模型竞技（`arena`）** | 问题边界已清晰，但 2–3 种高风险设计/架构形态在纸面上难以比较优劣 | [arena.md](./arena.md) |
 

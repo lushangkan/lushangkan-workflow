@@ -23,7 +23,7 @@
 | `ux-design-principles` | 本仓库 | 设计、讨论、原型、实现或评审任何用户交互前（自动加载） |
 | `model-routing` | 本仓库 | 派发子代理、开圆桌、跨提供商核验前查优势模型表（无 Kimi、Claude 低频高杠杆、DeepSeek 快查识图、Gemini UI/UX） |
 | `meeting-with-agent` | 本仓库 | 主动开会讨论如何实现（整合 `grill-with-docs` + `wayfinder`；按需加载 `/party-mode`、`adhd` 发散、`arena` 竞技） |
-| `party-mode` | 本仓库 | 快捷入口：直接拉起多角色多模型圆桌 |
+| `party-mode` | 本仓库 | 快捷入口：拉起多角色多模型圆桌（强制载入 `meeting-with-agent/party-personas.md` 中 BMAD 全 33 位角色 System Prompt 与 8 套房间） |
 | `setup-workflow` | `submodules/matt-skills` | 项目首次配置：GitHub Issue + `.workflow/`、ADR（含讨论要点）、C4 Mermaid、Verification Doctor |
 | `prototype` / `to-spec` / `to-tickets` | `submodules/matt-skills` | 两轮原型锁 `DESIGN.md` / 三步递进 **Proposal → Design → Spec**（触发 `verify-understanding`）/ 渐进拆波次小任务 |
 | `verify-understanding` | 本仓库 | 除极小需求外，spec/计划开工前必跑（teach-back + 3–5 题取舍快测） |
