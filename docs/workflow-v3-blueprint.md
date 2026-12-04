@@ -18,7 +18,7 @@ flowchart TD
 
     MEET --> UI{涉及 UI/UX?}
     UI -->|是| UX["ux-design-principles + /prototype<br/>两轮原型收敛 → 锁定 DESIGN.md"]
-    UI -->|否| SPEC["/to-spec 写成规格<br/>架构大项目配 C4 Mermaid + ADR"]
+    UI -->|否| SPEC["/to-spec 三步递进<br/>Proposal → Design(+ADR/C4) → Spec"]
     UX --> SPEC
 
     SPEC --> VU["/verify-understanding<br/>理解确认 + 关键取舍快测 (极小需求外必跑)"]
@@ -100,7 +100,7 @@ flowchart TD
   - `setup-workflow`：替代 `setup-matt-pocock-skills`（配置 GitHub Issue 大进展、`.workflow/<issue-slug>/`、ADR 决策与聊天精简记录、大项目 C4 Mermaid、极简运行与 Doctor 健康检查脚手架）。
 - **定制升级**：
   - `code-review`：并入 `kiss-review` 三项检查 + 跨提供商交叉验证 + 实证铁律与 Keep/Drop 分诊。
-  - `to-spec`：移除 Multica 硬绑定、引用 `ux-design-principles`、发布前调用 `verify-understanding`、声明多 Agent 范式、拍板后触发 `hindsight_capture_initiative`。
+  - `to-spec`：移除 Multica 硬绑定、融合 OpenSpec 的 **Proposal → Design → Spec** 三步递进确认与 `ADDED/MODIFIED/REMOVED` 增量标注（不引入 OpenSpec CLI）、引用 `ux-design-principles`、发布前调用 `verify-understanding`、声明多 Agent 范式、拍板后触发 `hindsight_capture_initiative`。
   - `to-tickets`：移除 Multica 硬绑定、改为 GitHub Issue（大进展）+ `.workflow/<issue-slug>/progress.md`（小进展）渐进拆解、每项声明 `files_modified` 与 `Produces/Consumes`、禁砍人类极小 MVP 与禁估人类工时。
   - `implement`：保持纯净单任务实现（TDD + 新鲜验证实证 + `/code-review`），移除旧强制 `behavior-validator` 门禁（交由大进展节点与 `orchestrate-agents`）。
   - `prototype`：升级支持两轮交互原型收敛 + 锁定 `DESIGN.md` + 旧 UI 迁移 `visual-parity` 截图基线条款，底层复用 `design-artifact` / `html-prototype`。

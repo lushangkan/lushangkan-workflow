@@ -40,4 +40,4 @@ Run `grill-with-docs` round by round (ask the whole unblocked frontier each roun
 
 - **Clear small change:** short doc → `/implement`.
 - **UI direction still open:** `/prototype` (2 rounds → lock `DESIGN.md`).
-- **Shared or large project:** `/to-spec` (runs `verify-understanding`) → `/to-tickets` (progressive GitHub Issue + `.workflow/<issue-slug>/progress.md`) → `/orchestrate-agents`.
+- **Shared or large project:** `/to-spec` (progressive **Proposal → Design → Spec**, then `verify-understanding`) → `/to-tickets` (progressive GitHub Issue + `.workflow/<issue-slug>/progress.md`) → `/orchestrate-agents`.

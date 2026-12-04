@@ -22,7 +22,7 @@ flowchart TD
 
     MEET --> UI{涉及 UI/UX?}
     UI -->|是| UX["ux-design-principles + /prototype<br/>两轮交互原型收敛 → 锁定 DESIGN.md"]
-    UI -->|否| SPEC["/to-spec 写成规格<br/>大项目配 C4 Mermaid + ADR"]
+    UI -->|否| SPEC["/to-spec 三步递进<br/>Proposal(提案) → Design(设计+ADR/C4) → Spec(规格)"]
     UX --> SPEC
 
     SPEC --> VU["/verify-understanding<br/>理解确认 + 3-5题关键取舍快测"]
@@ -42,7 +42,7 @@ flowchart TD
 | 项目内目标清楚的小改动 | 聊清结论落短 doc → `/implement`（TDD + 实证测试 + `/code-review`） |
 | 需求模糊、方案难选或跨会话大项目 | 运行 `/meeting-with-agent`；需要多角色交锋加 `/party-mode`，需要打破常规加 `adhd` 发散，需要比拼完整方案加 `arena` |
 | 涉及界面的新项目或大模块 | 遵循 `ux-design-principles`，在架构前跑 `/prototype` 两轮原型收敛并锁定 `DESIGN.md` |
-| 需要写清规格并交付多 Agent 并行实现 | `/to-spec`（自动触发 `verify-understanding`）→ `/to-tickets` → `/orchestrate-agents` |
+| 需要写清规格并交付多 Agent 并行实现 | `/to-spec`（**Proposal → Design → Spec** 三步递进确认，自动触发 `verify-understanding`）→ `/to-tickets` → `/orchestrate-agents` |
 | 大进展收口验收 | 非 UX 与 UX 均由**非实现提供商模型**做实证交叉核验并评论到 GitHub Issue；涉及交互时叠加零提示 `/black-box-acceptance` |
 
 ### 四层信息与记忆分工
@@ -94,7 +94,7 @@ flowchart TD
 | `setup-workflow` | 手动 | 项目初始化（**定制**：GitHub Issue + `.workflow/`、ADR 含讨论要点、C4 Mermaid、验证 Doctor） | [mattpocock/skills](https://github.com/mattpocock/skills) + [cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack) |
 | `grill-with-docs` | 自动/复用 | 逐轮盘问澄清（**定制**：合并 `grilling` + `grill-me`，支持只讨论不写文件，有项目时同步 `CONTEXT.md` 与 ADR） | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | `prototype` | 手动 | 一次性原型验证（**定制**：支持两轮交互原型收敛锁 `DESIGN.md` 与旧 UI `visual-parity` 基线，复用本机 `design-artifact`/`html-prototype`） | [mattpocock/skills](https://github.com/mattpocock/skills) + [bmad-code-org/BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) + [cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack) |
-| `to-spec` | 手动 | 对话收敛成规格（**定制**：接入 `ux-design-principles`、发布前跑 `verify-understanding`、多 Agent 范式、Hindsight Initiative 联动） | [mattpocock/skills](https://github.com/mattpocock/skills) |
+| `to-spec` | 手动 | 对话收敛成三步递进规格（**定制**：吸收 OpenSpec 的 **Proposal → Design → Spec** 递进确认与 `ADDED/MODIFIED/REMOVED` 增量标注，不依赖 CLI；接入 `ux-design-principles`、发布前跑 `verify-understanding`、Hindsight Initiative 联动） | [mattpocock/skills](https://github.com/mattpocock/skills) + [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec) |
 | `to-tickets` | 手动 | 渐进式拆波次小任务（**定制**：GitHub Issue 大进展 + `.workflow/<issue-slug>/progress.md` 小进展，声明 `files_modified` 与接口） | [mattpocock/skills](https://github.com/mattpocock/skills) + [obra/superpowers](https://github.com/obra/superpowers) + [gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done) |
 | `implement` | 手动 | 单个明确任务/单票实现（**定制**：与多 Agent 解耦，专注 TDD + 新鲜实证验证 + `/code-review`） | [mattpocock/skills](https://github.com/mattpocock/skills) + [obra/superpowers](https://github.com/obra/superpowers) |
 | `code-review` | 按需/手动 | 双轴代码审查（**定制**：并入 `kiss-review` 检查、跨提供商交叉验证、实证命令铁律、Keep/Drop 分诊、写 GitHub Issue 核验评论） | [mattpocock/skills](https://github.com/mattpocock/skills) + [cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack) + [gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done) |

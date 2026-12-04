@@ -25,7 +25,7 @@
 | `meeting-with-agent` | 本仓库 | 主动开会讨论如何实现（整合 `grill-with-docs` + `wayfinder`；按需加载 `/party-mode`、`adhd` 发散、`arena` 竞技） |
 | `party-mode` | 本仓库 | 快捷入口：直接拉起多角色多模型圆桌 |
 | `setup-workflow` | `submodules/matt-skills` | 项目首次配置：GitHub Issue + `.workflow/`、ADR（含讨论要点）、C4 Mermaid、Verification Doctor |
-| `prototype` / `to-spec` / `to-tickets` | `submodules/matt-skills` | 两轮原型锁 `DESIGN.md` / 写规格（触发 `verify-understanding`）/ 渐进拆波次小任务 |
+| `prototype` / `to-spec` / `to-tickets` | `submodules/matt-skills` | 两轮原型锁 `DESIGN.md` / 三步递进 **Proposal → Design → Spec**（触发 `verify-understanding`）/ 渐进拆波次小任务 |
 | `verify-understanding` | 本仓库 | 除极小需求外，spec/计划开工前必跑（teach-back + 3–5 题取舍快测） |
 | `implement` | `submodules/matt-skills` | 单个明确小任务/单票实现（TDD + 新鲜实证 + `code-review`） |
 | `orchestrate-agents` | 本仓库 | 多 Agent 波次总协调（与 `implement` 解耦；文件交接、防重叠降级、3+2 断路器、GitHub Issue 交叉核验） |
