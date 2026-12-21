@@ -13,13 +13,14 @@
    - Git 契约文档（`CONTEXT.md`、`docs/adr/`、`DESIGN.md`、`specs/`、`docs/architecture/`）：长期硬契约。
    - GitHub Issue + `.workflow/<issue-slug>/{progress.md,notes.md}`：大进展与波次执行期状态机（`progress.md` 总协调单写，`notes.md` append-only）。
    - Hindsight 项目 Bank（可选增强，无 MCP 时跳过）：背景查询先 `hindsight_search_pages`；仅在拍板/大变（`capture_initiative`）、Issue 收尾晋升半年后仍有效的教训、以及发现记忆与代码/ADR 矛盾时写 `Correction:`（`ingest_document`）。日常只用主 `hindsight`。
-   - 本机 `~/.omp/agent/managed-skills/`：单机环境排障经验，不进通用 workflow。
+   - 本机 `~/.local/share/omp/experience/`：通过 `experience-archive` 查找和保存工具操作与排障经验。仅入口入库，原始记录和附件留在本机。
 
 ## Skill 入口索引
 
 | Skill | 位置 | 何时用 |
 |---|---|---|
 | `attention-control` | 本仓库 | 每次面向用户输出中文内容前（自动加载） |
+| `experience-archive` | 本仓库 | 查找或保存本机经验时按需读取，写入前脱敏 |
 | `ux-design-principles` | 本仓库 | 设计、讨论、原型、实现或评审任何用户交互前（自动加载） |
 | `model-routing` | 本仓库 | 派发子代理、开圆桌、跨提供商核验前查优势模型表（无 Kimi、Claude 低频高杠杆、DeepSeek 快查识图、Gemini UI/UX） |
 | `meeting-with-agent` | 本仓库 | 主动开会讨论如何实现（整合 `grill-with-docs` + `wayfinder`；按需加载 `/party-mode`、`adhd` 发散、`arena` 竞技） |

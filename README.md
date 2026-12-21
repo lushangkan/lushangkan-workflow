@@ -52,7 +52,7 @@ flowchart TD
 | Git 契约文档（`CONTEXT.md`、`docs/adr/`、`DESIGN.md`、`specs/`、`docs/architecture/`） | 领域术语、ADR（含精简聊天要点）、锁定视觉 Token、规格、C4 Mermaid 图 | 长期硬契约；代码/原型与文档冲突时以最新代码和 ADR/DESIGN 为准 |
 | GitHub Issue + `.workflow/<issue-slug>/{progress.md,notes.md}` | GitHub Issue 记**大进展**与跨提供商核验结论；`progress.md` 记波次与 `Ruling:`；`notes.md` 记并发踩坑（只追加） | 执行期精确状态机；大进展合并后归档或清理 |
 | Hindsight 项目 Bank（可选增强，无 MCP 时跳过） | 跨会话语义记忆、大特性 Initiative 页、从 `notes.md` 晋升的长期教训、过时记忆 `Correction:` | 查背景前先 `search_pages`；发现与最新代码/ADR 矛盾时当场纠偏 |
-| 本机 `~/.omp/agent/managed-skills/` | 单机硬件/网络/宿主排障经验 | 留在本地环境，不进通用 workflow 仓库 |
+| 本机 `~/.local/share/omp/experience/` | 工具操作、环境配置和排障经验 | 只按需读取相关主题，记录和附件不入库。见 [ADR 0002](docs/adr/0002-local-experience-archive.md) |
 
 ---
 
@@ -63,6 +63,7 @@ flowchart TD
 | Skill | 触发方式 | 用途 | 借鉴 / 原仓库来源 |
 |---|---|---|---|
 | [`attention-control`](skills/attention-control/SKILL.md) | 自动 | 全局中文无障碍输出规范（ADHD/阅读障碍友好、自然现代汉语、疲劳降载，合并**无人工参与不估开发时间**规则） | [aaddrick/attention-control](https://github.com/aaddrick/attention-control)、[softcane/human-state-skills](https://github.com/softcane/human-state-skills)、[W3C COGA](https://www.w3.org/TR/coga-usable/) |
+| [`experience-archive`](skills/experience-archive/SKILL.md) | 按需 | 查找和保存本机经验，写入前脱敏 | 本仓库 |
 | [`ux-design-principles`](skills/ux-design-principles/SKILL.md) | 自动 | UX 设计前置规范：不教育用户怎么用、顺应用户心理预期、遵循 W3C WCAG/COGA 无障碍、体验优先（含 CLI/API）、两轮原型锁 `DESIGN.md` | [bmad-code-org/BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD)、[cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack)、[gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done)、[W3C WCAG](https://www.w3.org/WAI/standards-guidelines/wcag/) |
 | [`model-routing`](skills/model-routing/SKILL.md) | 按需引用 | 独立优势模型路由表（5 类任务：Gemini 主攻 UI/UX、Claude 仅低频高杠杆省 Token、OpenAI 负责深度逻辑与严审、DeepSeek 负责高频快查与低成本识图、剔除 Kimi）+ 跨提供商配对与外部 CLI 兜底 | [code-yeongyu/oh-my-opencode](https://github.com/code-yeongyu/oh-my-opencode)、[cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack)、[gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done) |
 | [`meeting-with-agent`](skills/meeting-with-agent/SKILL.md) | 手动 | 开会讨论总入口：默认整合 `grill-with-docs` 与渐进 `wayfinder`，按需披露 `party-mode`（多角色多模型圆桌）、`divergent-ideation`（`adhd` 发散）与 `arena`（同题竞技） | [mattpocock/skills](https://github.com/mattpocock/skills)、[bmad-code-org/BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD)、[UditAkhourii/adhd](https://github.com/UditAkhourii/adhd)、[cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack) |
